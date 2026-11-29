@@ -19,7 +19,7 @@ Webhookni ulash: https://<sayt>/api/index?ulash=1&key=<WEBHOOK_SECRET>
 """
 from flask import Flask, request, jsonify
 import telebot
-from telebot.types import ReplyKeyboardMarkup, KeyboardButton, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton, MenuButtonWebApp
+from telebot.types import ReplyKeyboardMarkup, KeyboardButton, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton, MenuButtonDefault
 from html import escape
 import json, os, io, csv, hmac, hashlib, time, logging, re, secrets, types, requests
 
@@ -612,12 +612,13 @@ def do_ulash():
 _menu_ok = False
 
 def ensure_menu_button(force=False):
-    """Chat pastidagi "Do'kon" menyu tugmasi doim joriy saytni ochsin (BotFather'dagi eski manzil o'rniga)."""
+    """Chap pastdagi menyu tugmasidan "Do'kon" (web app) olib tashlanadi: undan ochilgan do'kon buyurtmani botga
+    yubora olmaydi. Do'kon faqat pastdagi «🛍 Do'konni ochish» tugmasi orqali ochiladi."""
     global _menu_ok
     if _menu_ok and not force:
         return True
     try:
-        _menu_ok = bool(bot.set_chat_menu_button(menu_button=MenuButtonWebApp("🛍 Do'kon", WebAppInfo(url=WEB_APP_URL))))
+        _menu_ok = bool(bot.set_chat_menu_button(menu_button=MenuButtonDefault()))
     except Exception:
         log.exception("set_chat_menu_button")
     return _menu_ok

@@ -149,13 +149,13 @@ def test_profile_link_rejected_falls_back_to_relay(api, monkeypatch):
     assert calls[0].url == "tg://user?id=777" and calls[1].callback_data == "ask_admin"
 
 
-def test_start_points_menu_button_to_current_shop(api, monkeypatch):
+def test_start_removes_shop_menu_button(api, monkeypatch):
     import types as t
     monkeypatch.setattr(api, "_menu_ok", False)
     m = t.SimpleNamespace(chat=t.SimpleNamespace(id=42), text="/start", from_user=t.SimpleNamespace(id=42, first_name="Ali"))
     api.handle_start(m)
     mb = api.bot.set_chat_menu_button.call_args.kwargs["menu_button"]
-    assert mb.web_app.url == api.WEB_APP_URL and "displey-uz.vercel.app" in mb.web_app.url
+    assert mb.type == "default" and not hasattr(mb, "web_app")   # chapdagi "Do'kon" tugmasi yo'q
     api.handle_start(m)
     assert api.bot.set_chat_menu_button.call_count == 1   # bir nusxada bir marta
 
