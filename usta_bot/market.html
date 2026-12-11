@@ -685,9 +685,10 @@
 
     /* ============ REBOSS MARKET: qora + lime dizayn (Telegram Mini App) ============ */
     :root {
-      --lime: #9BE22D; --lime-deep: #6FB514; --lime-soft: #EEF9DD; --night: #0F1311; --night-2: #1A211C;
-      --paper: #F4F6F2; --hair: #E3E8DF; --ink: #121712; --muted: #66705F;
-      --mat: #121712; --mat-deep: #000; --blue: #121712; --blue-deep: #000; --blue-soft: var(--lime-soft); --kapton: var(--lime);
+      /* brend palitrasi: Graphite #17191B, Electric Green #65D400, White #FFFFFF, Light Gray #F4F5F6 */
+      --lime: #65D400; --lime-deep: #3D7A00; --lime-soft: #EEF8E2; --night: #17191B; --night-2: #24272A;
+      --paper: #F4F5F6; --hair: #E3E5E8; --ink: #17191B; --muted: #6E7378;
+      --mat: #17191B; --mat-deep: #000; --blue: #17191B; --blue-deep: #000; --blue-soft: var(--lime-soft); --kapton: var(--lime);
       --r-md: 16px;
     }
     html, body { background: var(--paper); }
@@ -710,18 +711,18 @@
     .rb-hero {
       position: relative; overflow: hidden; border-radius: 22px; margin: 4px 0 14px; padding: 18px 16px 16px; min-height: 172px;
       color: #fff; background:
-        radial-gradient(70% 90% at 100% 100%, rgba(155,226,45,.95) 0%, rgba(111,181,20,.55) 32%, transparent 62%),
-        radial-gradient(60% 70% at 85% 0%, rgba(155,226,45,.25), transparent 70%),
-        linear-gradient(135deg, #070908 0%, var(--night-2) 100%);
+        radial-gradient(70% 90% at 100% 100%, rgba(101,212,0,.95) 0%, rgba(79,168,0,.55) 32%, transparent 62%),
+        radial-gradient(60% 70% at 85% 0%, rgba(101,212,0,.25), transparent 70%),
+        linear-gradient(135deg, #0E0F10 0%, var(--night-2) 100%);
     }
     .rb-hero h1 { font-family: var(--display); font-size: 21px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; max-width: 12ch; position: relative; z-index: 2; }
-    .rb-hero p { font-size: 12.5px; color: #C9D3C4; margin-top: 8px; max-width: 21ch; position: relative; z-index: 2; }
+    .rb-hero p { font-size: 12.5px; color: #B4B9BE; margin-top: 8px; max-width: 21ch; position: relative; z-index: 2; }
     .rb-hero p strong { color: var(--lime); }
     .rb-go { position: relative; z-index: 2; margin-top: 14px; border: 0; height: 36px; padding: 0 14px; border-radius: 12px; background: var(--lime); color: var(--night); font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
     .rb-phones { position: absolute; right: -6px; bottom: -14px; width: 150px; height: 170px; z-index: 1; }
-    .rb-ph { position: absolute; width: 74px; height: 150px; border-radius: 16px; background: #050605; border: 3px solid #2A322C; box-shadow: 0 20px 30px -10px rgba(0,0,0,.6); }
-    .rb-ph.a { right: 58px; bottom: 6px; transform: rotate(-10deg); background: radial-gradient(80% 60% at 30% 25%, #C08CFF 0%, #6A2BD9 35%, #1B0A3A 75%, #050605 100%); }
-    .rb-ph.b { right: 8px; bottom: 18px; transform: rotate(8deg); background: linear-gradient(180deg, #2B2F2C, #151815); }
+    .rb-ph { position: absolute; width: 74px; height: 150px; border-radius: 16px; background: #0E0F10; border: 3px solid #2A2E32; box-shadow: 0 20px 30px -10px rgba(0,0,0,.6); }
+    .rb-ph.a { right: 58px; bottom: 6px; transform: rotate(-10deg); background: radial-gradient(80% 60% at 30% 25%, #C08CFF 0%, #6A2BD9 35%, #1B0A3A 75%, #0E0F10 100%); }
+    .rb-ph.b { right: 8px; bottom: 18px; transform: rotate(8deg); background: linear-gradient(180deg, #2A2E32, #17191B); }
     .rb-ph.b::after { content: ""; position: absolute; left: 36%; top: 34%; width: 28%; height: 30%; border-radius: 3px; background: linear-gradient(180deg, #E1A63B, #9A6416); }
     .rb-ph.b::before { content: ""; position: absolute; left: 44%; top: 62%; width: 12%; height: 26%; background: #C98E2C; border-radius: 0 0 3px 3px; }
 
@@ -733,11 +734,11 @@
     .quick svg .ac { stroke: var(--lime-deep); }
 
     /* nasiya kartasi */
-    .rb-b2b { width: 100%; margin: 14px 0 4px; border: 0; border-radius: 18px; background: linear-gradient(120deg, #0B0D0C, #1F2621); color: #fff;
+    .rb-b2b { width: 100%; margin: 14px 0 4px; border: 0; border-radius: 18px; background: linear-gradient(120deg, #0E0F10, #2A2E32); color: #fff;
       display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; }
     .rb-b2b .cr { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,200,40,.14); display: grid; place-items: center; font-size: 22px; flex: none; }
     .rb-b2b b { display: block; font-size: 15px; }
-    .rb-b2b span { font-size: 12.5px; color: #B9C4B3; }
+    .rb-b2b span { font-size: 12.5px; color: #B4B9BE; }
     .rb-b2b .ar { margin-left: auto; font-size: 20px; color: var(--lime); }
 
     .sec-title { font-family: var(--display); font-size: 16px; }
@@ -750,7 +751,7 @@
     /* katalog */
     .app .cat-head { background: var(--paper); color: var(--ink); padding: 14px 16px 6px; }
     .cat-head h2, .orders-view .page-head h2, .page-head h2 { font-family: var(--display); font-size: 24px; font-weight: 800; }
-    .seg2 { background: #E8ECE4; }
+    .seg2 { background: #ECEEF0; }
     .seg2 button { color: var(--muted); }
     .seg2 button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
     .search-wrap .search { border-radius: 16px; box-shadow: none; border: 1px solid var(--hair); height: 50px; }
@@ -758,7 +759,7 @@
     .search-wrap.stuck { background: var(--paper); box-shadow: none; }
     .s-go { background: var(--lime); color: var(--night); }
     .chip[aria-pressed="true"], .chips.types .chip[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--night); }
-    .chip[aria-pressed="true"] i { color: #3A5A12; }
+    .chip[aria-pressed="true"] i { color: #3D7A00; }
     .chips.brands .circ svg { fill: var(--ink); }
     .chips.brands .chip[aria-pressed="true"] .circ { border-color: var(--lime); }
     .chips.brands .chip[aria-pressed="true"] .bl { color: var(--ink); }
@@ -779,16 +780,17 @@
     .stepper { border-color: var(--hair); background: #fff; }
     .stepper button { color: var(--ink); }
     .note-card button { background: var(--night); }
-    .glyph { background: linear-gradient(160deg, #F1F4EE, #DDE4D6); }
-    .glyph.ak-orig { background: linear-gradient(160deg, var(--night), #2E3A30); }
+    .glyph { background: linear-gradient(160deg, #F4F5F6, #E3E5E8); }
+    .glyph.ak-orig { background: linear-gradient(160deg, var(--night), #2A2E32); }
     .glyph.ak-dark { background: linear-gradient(160deg, #07090A, #2A2340); }
 
     /* tugmalar va sheetlar */
     .primary, .wide-btn, .dock-btn, .p-row button:not(#pLogout) { background: var(--lime) !important; color: var(--night) !important; font-weight: 800; }
-    .p-card .wide-btn.tg { background: #2AABEE !important; color: #fff !important; }
+    .p-card .wide-btn.tg { background: var(--night) !important; color: #fff !important; }
+    .result-meta { color: var(--muted); }
     .ghost { color: var(--ink); }
     .dock { background: var(--night); }
-    .dock-sum small { color: #B9C4B3; }
+    .dock-sum small { color: #B4B9BE; }
     .app #cartSheet .sheet-head { background: var(--paper); color: var(--ink); }
     .app #cartSheet .sheet-head h2 { font-family: var(--display); font-size: 24px; font-weight: 800; }
     .app #cartSheet .sheet-head .link-btn { color: var(--muted); }
@@ -803,8 +805,8 @@
     .ord-filter button[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--night); }
     .orders-view .ord, .p-card { border-radius: 18px; }
     .ord .obox { background: var(--lime-soft); color: var(--ink); }
-    .pill.s-yangi, .pill.s-chek { background: #EEF1EA; color: #3E4A39; }
-    .pill.s-tasdiqlandi, .pill.s-yuborildi { background: var(--lime-soft); color: #3F6A0D; }
+    .pill.s-yangi, .pill.s-chek { background: #ECEEF0; color: #3A3F44; }
+    .pill.s-tasdiqlandi, .pill.s-yuborildi { background: var(--lime-soft); color: #3D7A00; }
     .pill.s-yetkazildi { background: #DFF3E4; color: #17603A; }
     .rb-usta { display: flex; align-items: center; gap: 12px; background: linear-gradient(120deg, #FFF1D2, #FFE2A8); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
     .rb-usta .cr { font-size: 26px; }
@@ -823,10 +825,10 @@
     /* mahsulot sahifasi: yorug' sarlavha, qora-lime fon */
     .pd-top { background: var(--paper); color: var(--ink); }
     .pd-top button { color: var(--ink); }
-    .pd-art { background: radial-gradient(90% 80% at 80% 100%, rgba(155,226,45,.55), transparent 60%), linear-gradient(160deg, #0B0D0C, #222B24); }
-    .var { background: #F6F8F3; }
-    .type-tag.hd, .type-tag.incell, .type-tag.hdp { background: #EEF1EA; color: #3E4A39; }
-    .save-note { color: #4F7F12 !important; }
+    .pd-art { background: radial-gradient(90% 80% at 80% 100%, rgba(101,212,0,.55), transparent 60%), linear-gradient(160deg, #0E0F10, #2A2E32); }
+    .var { background: #F4F5F6; }
+    .type-tag.hd, .type-tag.incell, .type-tag.hdp { background: #ECEEF0; color: #3A3F44; }
+    .save-note { color: #3D7A00 !important; }
     .app #promo { display: none !important; }   /* reklama o'rniga qora banner */
 
     /* ============ KATALOG: 2 ustunli grid (rasm asosiy o'rinda) ============ */
@@ -837,9 +839,9 @@
     .app .row.grp .meta { justify-content: flex-start; }
     .app .row.grp > .thumb, .app .row.grp > .glyph { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; border: 0;
       background: #fff; padding: 10px; box-sizing: border-box; display: grid; place-items: center; box-shadow: none; }
-    .app .row.grp > .glyph { background: linear-gradient(160deg, #F3F5EF, #E4E9DD); }
-    .app .row.grp > .glyph.ak-dark { background: linear-gradient(160deg, #1A1F1C, #2E382F); }
-    .app .row.grp > .glyph.ak-batt { background: linear-gradient(160deg, #EAF8EF, #CDEFD9); }
+    .app .row.grp > .glyph { background: linear-gradient(160deg, #F4F5F6, #ECEEF0); }
+    .app .row.grp > .glyph.ak-dark { background: linear-gradient(160deg, #24272A, #2A2E32); }
+    .app .row.grp > .glyph.ak-batt { background: linear-gradient(160deg, #EEF8E2, #D6F0BC); }
     .app .row.grp > .glyph .pa { height: 78%; }
     .app .row.grp > .thumb { border-bottom: 1px solid var(--hair); }
     .app .row.grp > .thumb { display: block; position: relative; }
@@ -879,13 +881,24 @@
       .sheet { max-width: 560px; margin: 0 auto; }
       .dock { max-width: 600px; margin: 0 auto; }
     }
+  
+    /* brend palitrasi: tanlangan chiplar graphite, tugmalar electric green */
+    .app .chips:not(.brands) .chip[aria-pressed="true"] { background: var(--night); border-color: var(--night); color: #fff; }
+    .app .chips:not(.brands) .chip[aria-pressed="true"] i { color: var(--lime); }
+    .add, .primary, .s-go { background: var(--lime); color: var(--night); }
+    .type-tag.orig, .type-tag.origi, .type-tag.yech, .type-tag.servis { background: var(--night); color: #fff; }
+    .type-tag.orignf { background: var(--lime); color: var(--night); }
+    .type-tag.hd, .type-tag.incell, .type-tag.hdp, .type-tag.frame { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); }
+    .type-tag.batt { background: var(--lime-soft); color: var(--lime-deep); }
+    .app .row.grp > .glyph { background: linear-gradient(160deg, #FFFFFF, #ECEEF0); }
+    .app .row.grp > .thumb { background: #fff; }
   </style>
 </head>
 <body>
 
   <header class="appbar app-only" data-views="home">
     <div class="ab-row">
-      <div class="ab-logo"><span class="rb-mark" aria-label="Reboss Market"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 4h17c6.100 0 10 3.800 10 9.300 0 4.200-2.300 7.300-6 8.600L40 36h-9.600l-6.300-13H20l-2.600 13H8.600zM21.400 11l-1.200 5.800h8c2 0 3.300-1.100 3.300-3 0-1.700-1.200-2.800-3.100-2.800z"/><path fill="#9BE22D" d="M2 14h7l-1.200 5H.8zM5 22h6l-1.100 5H3.800zM9 30h5l-1 5H8z"/></svg><span><b>REBOSS</b><small>MARKET</small></span></span></div>
+      <div class="ab-logo"><span class="rb-mark" aria-label="Reboss Market"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 4h17c6.100 0 10 3.800 10 9.300 0 4.200-2.300 7.300-6 8.600L40 36h-9.600l-6.300-13H20l-2.600 13H8.600zM21.400 11l-1.200 5.800h8c2 0 3.300-1.100 3.300-3 0-1.700-1.200-2.800-3.100-2.800z"/><path fill="#65D400" d="M2 14h7l-1.200 5H.8zM5 22h6l-1.100 5H3.800zM9 30h5l-1 5H8z"/></svg><span><b>REBOSS</b><small>MARKET</small></span></span></div>
       <button type="button" class="ab-ico" id="abBell" aria-label="Buyurtmalar yangiliklari"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/></svg></button>
       <button type="button" class="ab-ico" id="abCart" aria-label="Savat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2.200 11h10.600L20.500 7H6.600"/><circle cx="9" cy="19.500" r="1.400"/><circle cx="17" cy="19.500" r="1.400"/></svg><span class="badge" id="abBadge" hidden></span></button>
     </div>
@@ -1199,7 +1212,7 @@ function startShop() {
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
     tg.ready(); tg.expand();
-    try { tg.setHeaderColor('#1565FF'); tg.setBackgroundColor('#F0F5FF'); } catch (e) {}
+    try { tg.setHeaderColor('#F4F5F6'); tg.setBackgroundColor('#F4F5F6'); if (tg.setBottomBarColor) tg.setBottomBarColor('#F4F5F6'); } catch (e) {}
   }
   const haptic = (t = 'light') => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
   const $ = (id) => document.getElementById(id);
@@ -1311,25 +1324,25 @@ function startShop() {
   const WORDMARK = { 'Redmi': '#E4002B', 'Tecno & Infinix': '#1F4FD8', 'Realme': '#C99A00' };
   /* Displey_Uzz: mahsulot rasmi avtomatik chiziladi (telefon, ichida brend nomi, sifat turiga qarab rang) */
   const ART = {
-    dark: { scr: ['#0B1530', '#04070F'], txt: '#fff', glow: true },
-    orig: { scr: ['#13233F', '#05070B'], txt: '#fff', ring: '#4DA3FF' },
-    light: { scr: ['#F7FBFF', '#B9D4FF'], txt: null },
-    bright: { scr: ['#FFFFFF', '#8EC5FF'], txt: null },
-    tft: { scr: ['#F3F6FB', '#C9D3E2'], txt: null, stripes: true },
+    dark: { scr: ['#2A2E32', '#0E0F10'], txt: '#fff', glow: true },
+    orig: { scr: ['#2A2E32', '#0E0F10'], txt: '#fff', ring: '#65D400' },
+    light: { scr: ['#FFFFFF', '#D5D9DD'], txt: null },
+    bright: { scr: ['#FFFFFF', '#CDEFA8'], txt: null },
+    tft: { scr: ['#F4F5F6', '#D5D9DD'], txt: null, stripes: true },
   };
   const artKind = (tc) => tc === 'batt' ? 'batt' : (tc === 'oled' || tc === 'fog') ? 'dark' : /^orig|yech|servis/.test(tc) ? 'orig' : tc === 'hdp' ? 'bright' : tc === 'tft' ? 'tft' : 'light';
   let artSeq = 0;
   function phoneArt(brand, tc) {
-    const k = artKind(tc), nm = String(brand || '').split(' ')[0], col = (LOGOS[brand] && LOGOS[brand][2]) || WORDMARK[brand] || '#1565FF';
+    const k = artKind(tc), nm = String(brand || '').split(' ')[0], col = (LOGOS[brand] && LOGOS[brand][2]) || WORDMARK[brand] || '#17191B';
     const fs = nm.length > 7 ? 13 : nm.length > 5 ? 16 : 18, id = 'pa' + (++artSeq);
-    if (k === 'batt') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><rect x="36" y="2" width="24" height="9" rx="3" fill="#1E2A3A"/><rect x="14" y="9" width="68" height="139" rx="11" fill="#1E2A3A"/><rect x="20" y="15" width="56" height="127" rx="7" fill="#fff"/><rect x="20" y="62" width="56" height="80" rx="7" fill="#36B26A"/><text x="48" y="46" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${col}">${nm}</text><path d="M52 78l-14 24h10l-4 22 15-27H49z" fill="#fff"/></svg>`;
+    if (k === 'batt') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><rect x="36" y="2" width="24" height="9" rx="3" fill="#17191B"/><rect x="14" y="9" width="68" height="139" rx="11" fill="#17191B"/><rect x="20" y="15" width="56" height="127" rx="7" fill="#fff"/><rect x="20" y="62" width="56" height="80" rx="7" fill="#65D400"/><text x="48" y="46" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${col}">${nm}</text><path d="M52 78l-14 24h10l-4 22 15-27H49z" fill="#fff"/></svg>`;
     const a = ART[k], tx = a.txt || col;
-    return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.scr[0]}"/><stop offset="1" stop-color="${a.scr[1]}"/></linearGradient>${a.glow ? `<radialGradient id="${id}g" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#4DA3FF" stop-opacity=".9"/><stop offset=".5" stop-color="#7B4DFF" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>` : ''}</defs>`
-      + `<rect x="4" y="2" width="88" height="146" rx="16" fill="#0F1B2D"/><rect x="9" y="7" width="78" height="136" rx="12" fill="url(#${id})"${a.ring ? ` stroke="${a.ring}" stroke-width="2"` : ''}/>`
+    return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.scr[0]}"/><stop offset="1" stop-color="${a.scr[1]}"/></linearGradient>${a.glow ? `<radialGradient id="${id}g" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#65D400" stop-opacity=".9"/><stop offset=".5" stop-color="#7B4DFF" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>` : ''}</defs>`
+      + `<rect x="4" y="2" width="88" height="146" rx="16" fill="#17191B"/><rect x="9" y="7" width="78" height="136" rx="12" fill="url(#${id})"${a.ring ? ` stroke="${a.ring}" stroke-width="2"` : ''}/>`
       + (a.glow ? `<rect x="9" y="7" width="78" height="136" rx="12" fill="url(#${id}g)"/>` : '')
-      + (a.stripes ? [...Array(13)].map((_, i) => `<rect x="9" y="${12 + i * 10}" width="78" height="4" fill="#E1E7F0"/>`).join('') : '')
-      + `<rect x="38" y="11" width="20" height="5" rx="2.5" fill="#0F1B2D"/><text x="48" y="80" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${tx}">${nm}</text>`
-      + `<rect x="34" y="128" width="28" height="3" rx="1.5" fill="${a.txt ? '#ffffff88' : '#0F1B2D44'}"/></svg>`;
+      + (a.stripes ? [...Array(13)].map((_, i) => `<rect x="9" y="${12 + i * 10}" width="78" height="4" fill="#ECEEF0"/>`).join('') : '')
+      + `<rect x="38" y="11" width="20" height="5" rx="2.5" fill="#17191B"/><text x="48" y="80" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${tx}">${nm}</text>`
+      + `<rect x="34" y="128" width="28" height="3" rx="1.5" fill="${a.txt ? '#ffffff88' : '#17191B44'}"/></svg>`;
   }
   const glyphHTML = (tc, brand) => `<div class="glyph t-${tc} ak-${artKind(tc)}" aria-hidden="true">${phoneArt(brand, tc)}</div>`;
   function brandMark(b, h) {
@@ -1642,6 +1655,9 @@ function startShop() {
       g.recs.forEach(r => { const okT = qtype === 'all' || TYPE_LABEL[r.tc] === TYPE_LABEL[qtype]; r.el.hidden = !okT; if (okT) vis++; });
       const ok = vis > 0 && (kind === 'all' || g.kind === kind) && (brand === 'Barchasi' || g.brand === brand) && (!nq || g.key.includes(nq));
       g.el.hidden = !ok; if (ok) shown++;
+      // kartadagi rasm: filtrdan o'tgan birinchi rasmli variant (ramkali/ramkasiz o'z rasmi bilan)
+      const im = ok && g.el.querySelector('.thumb img');
+      if (im) { const r = g.recs.find(x => !x.el.hidden && /^https:\/\/\S+$/.test(x.p.img || '')); if (r && im.getAttribute('src') !== r.p.img) im.src = r.p.img; }
     });
     emptyEl.hidden = shown > 0;
     $('resultMeta').textContent = shown ? `${shown} ta model` + (brand !== 'Barchasi' ? `, ${brand}` : '') + (qtype !== 'all' && kind === 'lcd' ? `, ${TYPE_LABEL[qtype]}` : '') : '';
@@ -2132,7 +2148,9 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       $('pdTitle').textContent = `${p.brand} ${p._pm.main}`;
       $('pdName').textContent = p._pm.main + (p._pm.tags.includes('Ramkali') ? ' (ramkali)' : '');
       $('pdBrand').innerHTML = brandMark(p.brand, 13);
-      const art = $('pdArt'), photo = (g.vars.find(v => /^https:\/\/\S+$/.test(v.img || '')) || {}).img;
+      // tanlangan variantning o'z rasmi; bo'lmasa modelning boshqa rasmi
+      const hasImg = v => /^https:\/\/\S+$/.test(v.img || '');
+      const art = $('pdArt'), photo = hasImg(p) ? p.img : (g.vars.find(hasImg) || {}).img;
       art.innerHTML = ''; art.classList.toggle('photo', !!photo);
       if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; im.src = photo; im.onerror = () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand); }; art.appendChild(im); }
       else art.innerHTML = glyphHTML(r.tc, r.p.brand);
@@ -2145,7 +2163,7 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       row('Sifat', [TYPE_LABEL[r.tc], typeNote(r.tc)].filter(Boolean).join(' · '));
       const alts = [...new Set(g.vars.flatMap(v => [v._pm.main, ...v._pm.alts]))];
       if (alts.length > 1) row('Mos keladi', alts.join(', '));
-      row('Kafolat', 'sensoriga 1 oy');
+      row('Kafolat', r.tc === 'batt' ? 'oʻrnatishdan oldin tekshiring: brak boʻlsa almashtiramiz' : 'sensoriga 1 oy');
       const foot = $('pdFoot'), q = cart[id] || 0;
       if (r.out) {
         const on = id in watch;

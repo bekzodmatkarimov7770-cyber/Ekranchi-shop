@@ -11,11 +11,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --mat: #0B4FB3; --mat-deep: #083A8A; --mat-line: rgba(170,205,255,.10);
-      --kapton: #4DA3FF; --kapton-deep: #1F6FE5;
-      --paper: #F3F7FD; --card: #FFFFFF; --ink: #0F1B2D; --muted: #5F6F86; --hair: #DCE5F2;
+      /* brend palitrasi: Graphite #17191B, Electric Green #65D400, White #FFFFFF, Light Gray #F4F5F6 */
+      --mat: #17191B; --mat-deep: #0E0F10; --mat-line: rgba(255,255,255,.05);
+      --kapton: #65D400; --kapton-deep: #4FA800;
+      --paper: #F4F5F6; --card: #FFFFFF; --ink: #17191B; --muted: #6E7378; --hair: #E3E5E8;
       --danger: #B4412B;
-      --s-yangi: #2F6FB0; --s-chek: #1F6FE5; --s-tasdiqlandi: #1558C0; --s-yuborildi: #6B4FB0; --s-yetkazildi: #3D7A3A; --s-bekor: #B4412B;
+      --s-yangi: #17191B; --s-chek: #5B6470; --s-tasdiqlandi: #3D7A00; --s-yuborildi: #6B4FB0; --s-yetkazildi: #1F7A4A; --s-bekor: #B4412B;
       --display: "Unbounded", "Onest", system-ui, sans-serif;
       --body: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
@@ -32,23 +33,23 @@
 
     /* ---------- Yuqori qism: kunlik savdo chizg'ichi ---------- */
     .top {
-      color: #EAF2FF;
+      color: #FFFFFF;
       background:
         linear-gradient(var(--mat-line) 1px, transparent 1px) 0 0 / 22px 22px,
         linear-gradient(90deg, var(--mat-line) 1px, transparent 1px) 0 0 / 22px 22px,
-        radial-gradient(120% 100% at 90% 0%, #1E6FE0, var(--mat) 55%, var(--mat-deep));
+        radial-gradient(120% 100% at 90% 0%, #2A2E32, var(--mat) 55%, var(--mat-deep));
       padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 18px;
     }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { font-family: var(--display); font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
     .brand em { font-style: normal; color: var(--kapton); }
-    .refresh { border: 1px solid rgba(207,229,223,.3); background: transparent; color: #D4E4FF; height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+    .refresh { border: 1px solid rgba(207,229,223,.3); background: transparent; color: #B4B9BE; height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
     .refresh svg { transition: transform .5s; }
     .refresh.spin svg { transform: rotate(360deg); }
     .today { margin-top: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .today small { display: block; font-size: 13px; color: #B9D4FF; margin-bottom: 4px; }
+    .today small { display: block; font-size: 13px; color: #B4B9BE; margin-bottom: 4px; }
     .today strong { font-family: var(--display); font-weight: 800; font-size: clamp(26px, 8vw, 38px); letter-spacing: -.03em; line-height: 1; }
-    .today .side { font-size: 13px; color: #D4E4FF; }
+    .today .side { font-size: 13px; color: #B4B9BE; }
     .today .side b { color: #fff; font-weight: 600; }
     .ruler { margin-top: 16px; position: relative; height: 96px; display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; align-items: end; padding-bottom: 18px;
       background: repeating-linear-gradient(90deg, rgba(207,229,223,.5) 0 1px, transparent 1px calc(100% / 14)) bottom / 100% 8px no-repeat; }
@@ -56,11 +57,15 @@
     .ruler .col i { display: block; width: 100%; min-height: 2px; border-radius: 3px 3px 0 0;
       background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 40%), linear-gradient(0deg, var(--kapton-deep), var(--kapton)); opacity: .9; transform-origin: bottom; animation: grow .6s cubic-bezier(.2,.9,.3,1) both; }
     .ruler .col.today-col i { box-shadow: 0 0 0 1.5px #fff; }
-    .ruler .col span { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: 10px; color: #B9D4FF; }
+    .ruler .col span { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: 10px; color: #B4B9BE; }
     @keyframes grow { from { transform: scaleY(0); } }
 
     /* ---------- Tablar ---------- */
     .tabs { position: sticky; top: 0; z-index: 20; background: rgba(243,245,242,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
+    .kseg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #ECEEF0; padding: 4px; border-radius: 12px; margin-bottom: 10px; }
+    .kseg button { border: 0; background: none; height: 40px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--muted); }
+    .kseg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .kseg i { font-style: normal; font-weight: 500; font-size: 12px; margin-left: 6px; opacity: .7; }
     .tabs .wrap { display: flex; gap: 4px; padding: 8px 12px; }
     .tab { flex: 1; border: 0; background: transparent; height: 40px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--muted); }
     .tab[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--hair), 0 4px 12px -8px rgba(0,0,0,.25); }
@@ -77,7 +82,7 @@
     .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
     .chip i { font-style: normal; color: var(--muted); font-size: 11.5px; }
     .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .chip[aria-pressed="true"] i { color: #C9D3E2; }
+    .chip[aria-pressed="true"] i { color: #B4B9BE; }
 
     /* ---------- Buyurtma qatorlari ---------- */
     .list { display: flex; flex-direction: column; gap: 8px; }
@@ -138,14 +143,14 @@
 
     /* ---------- Tovarlar ---------- */
     .prod { background: var(--card); border: 1px solid var(--hair); border-radius: 12px; padding: 10px 12px; border-left: 4px solid transparent; }
-    .prod.dirty { border-left-color: var(--kapton); background: #F5F9FF; }
+    .prod.dirty { border-left-color: var(--kapton); background: #F7FCF0; }
     .prod.hidden-p { opacity: .6; }
     .p-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
     .p-meta { font-size: 12px; color: var(--muted); }
     .p-name { font-weight: 600; font-size: 14px; line-height: 1.3; margin-top: 2px; word-break: break-word; }
     .p-fields { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 8px; margin-top: 10px; }
     .p-img { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-    .p-img img { width: 34px; height: 46px; object-fit: contain; border-radius: 6px; border: 1px solid var(--hair); flex: none; background: #F3F7FD; }
+    .p-img img { width: 34px; height: 46px; object-fit: contain; border-radius: 6px; border: 1px solid var(--hair); flex: none; background: #F4F5F6; }
     .p-img input { flex: 1; min-width: 0; height: 36px; border: 1.5px solid var(--hair); border-radius: 9px; padding: 0 8px; font-size: 13px; background: #fff; }
     .p-img input.bad { border-color: var(--danger); }
     .p-fields label { font-size: 11.5px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 3px; }
@@ -163,7 +168,7 @@
       box-shadow: 0 16px 36px -14px rgba(8,40,100,.7); }
     .savebar span { flex: 1; font-size: 14px; }
     .savebar .btn { height: 42px; color: var(--ink); }
-    .savebar .save { background: var(--kapton); border-color: var(--kapton); color: #04214F; }
+    .savebar .save { background: var(--kapton); border-color: var(--kapton); color: #17191B; }
     .bulk { background: var(--card); border: 1px solid var(--hair); border-radius: 12px; padding: 12px; display: grid; gap: 10px; margin-bottom: 12px; }
     .bulk .row2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .bulk input, .bulk select { height: 40px; border: 1.5px solid var(--hair); border-radius: 9px; padding: 0 10px; background: #fff; font-size: 15px; }
@@ -183,7 +188,7 @@
 
     .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
     .empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
-    .notice { background: #E3EEFF; color: #1A4FA8; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 12px; }
+    .notice { background: #EEF8E2; color: #3D7A00; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 12px; }
     .gate { min-height: 100vh; display: grid; place-content: center; text-align: center; padding: 24px; gap: 10px; }
     .gate h1 { font-family: var(--display); font-size: 22px; }
     .gate p { color: var(--muted); max-width: 32ch; margin: 0 auto; }
@@ -256,6 +261,10 @@
 
 
       <section id="productsView" hidden>
+        <div class="kseg" id="pKinds" role="tablist" aria-label="Tovar turi">
+          <button type="button" data-pk="lcd" aria-pressed="true">📱 Ekranlar<i id="pkLcd"></i></button>
+          <button type="button" data-pk="batt" aria-pressed="false">🔋 Batareyalar<i id="pkBatt"></i></button>
+        </div>
         <div class="tools">
           <label class="search"><input id="pq" type="search" placeholder="Model nomi yoki ID" aria-label="Tovar qidirish"></label>
           <div class="chips" id="pFilter">
@@ -331,7 +340,7 @@
 <script>
 (() => {
   const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#0B4FB3'); tg.setBackgroundColor('#F3F7FD'); } catch (e) {} }
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#17191B'); tg.setBackgroundColor('#F4F5F6'); if (tg.setBottomBarColor) tg.setBottomBarColor('#F4F5F6'); } catch (e) {} }
   const $ = (id) => document.getElementById(id);
   const API = '/api/index';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -593,7 +602,7 @@
 
 
   /* ===================== TOVARLAR: narx va qoldiq ===================== */
-  let catalog = null, edits = new Map(), pf = 'all', pBrand = 'Hammasi', pq = '', pLimit = 60;
+  let catalog = null, edits = new Map(), pf = 'all', pKind = 'lcd', pBrand = 'Hammasi', pq = '', pLimit = 60;
   const LOW = 5;
   const val = (p, k) => (edits.has(p.id) && k in edits.get(p.id)) ? edits.get(p.id)[k] : p[k];
   async function loadCatalog() {
@@ -607,6 +616,7 @@
     const low = catalog.filter(p => p.active !== false && +val(p, 'stock') > 0 && +val(p, 'stock') <= LOW).length;
     $('tProd').textContent = out || ''; $('tProd').style.color = out ? 'var(--danger)' : '';
     $('pfAll').textContent = catalog.length; $('pfLow').textContent = low; $('pfOut').textContent = out;
+    $('pkLcd').textContent = catalog.filter(p => kindOf(p) === 'lcd').length; $('pkBatt').textContent = catalog.filter(p => kindOf(p) === 'batt').length;
     $('pfHid').textContent = catalog.filter(p => val(p, 'active') === false).length; $('pfDirty').textContent = edits.size || '';
   }
   function renderBrands() {
@@ -615,6 +625,8 @@
     $('brandList').innerHTML = brands.map(b => `<option value="${esc(b)}">`).join('');
     $('typeList').innerHTML = [...new Set(catalog.map(p => p.type))].map(t => `<option value="${esc(t)}">`).join('');
   }
+  // batareyalar ekranlardan alohida ko'rsatiladi
+  const kindOf = (p) => /batar|battery|akkum/i.test(val(p, 'type') + ' ' + p.type) ? 'batt' : 'lcd';
   function filteredProducts() {
     const q = pq.trim().toLowerCase().replace(/[\s/]+/g, '');
     return catalog.filter(p => {
@@ -624,6 +636,7 @@
       if (pf === 'hidden' && !hid) return false;
       if (pf === 'dirty' && !edits.has(p.id)) return false;
       if (pBrand !== 'Hammasi' && p.brand !== pBrand) return false;
+      if (kindOf(p) !== pKind) return false;
       return !q || (p.id + ' ' + val(p, 'name')).toLowerCase().replace(/[\s/]+/g, '').includes(q);
     });
   }
@@ -689,6 +702,8 @@
   $('pq').addEventListener('input', e => { pq = e.target.value; pLimit = 60; renderProducts(); });
   $('pFilter').addEventListener('click', e => { const b = e.target.closest('[data-pf]'); if (!b) return; pf = b.dataset.pf; pLimit = 60;
     $('pFilter').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderProducts(); });
+  $('pKinds').addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (!b) return; pKind = b.dataset.pk; pLimit = 60;
+    $('pKinds').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderProducts(); });
   $('pBrands').addEventListener('click', e => { const b = e.target.closest('[data-pb]'); if (!b) return; pBrand = b.dataset.pb; pLimit = 60;
     $('pBrands').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderProducts(); });
   $('pMore').onclick = () => { pLimit += 100; renderProducts(); };
