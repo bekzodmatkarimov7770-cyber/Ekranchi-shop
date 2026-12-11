@@ -98,3 +98,17 @@ def test_new_seed_products_are_added_without_touching_others(api):
     assert cat[last["id"]]["stock"] == last["stock"]
     assert cat[last["id"]]["retail"] == last["retail"]
     assert cat[first["id"]]["stock"] == left, "eski qoldiq o'zgarmasligi kerak"
+
+
+def test_new_seed_items_are_added_without_touching_existing(api, monkeypatch):
+    api.get_catalog()                                   # birinchi yozish
+    pid = api.SEED_CATALOG[0]["id"]
+    api._set_many("catalog", {pid: {**api.store_all("catalog")[pid], "img": "https://x.uz/r.jpg", "retail": 5}})
+    api.store_set("stock", pid, 3)
+    extra = {"id": "9901", "brand": "Samsung", "type": "HD+", "name": "A99 WF", "retail": 70000, "stock": 10}
+    monkeypatch.setattr(api, "SEED_CATALOG", api.SEED_CATALOG + [extra])
+    monkeypatch.setattr(api, "SEED_ADD_VERSION", "test-yangi")
+    monkeypatch.setattr(api, "_catalog_version_ok", False)
+    cat = api.get_catalog()
+    assert cat["9901"]["name"] == "A99 WF" and cat["9901"]["stock"] == 10
+    assert cat[pid]["img"] == "https://x.uz/r.jpg" and cat[pid]["retail"] == 5 and cat[pid]["stock"] == 3

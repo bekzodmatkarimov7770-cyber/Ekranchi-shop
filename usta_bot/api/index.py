@@ -59,6 +59,8 @@ REDIS_PREFIX = os.environ.get("REDIS_PREFIX", "us:")
 CATALOG_VERSION = "2026-12-11"
 # Faqat narxlar yangilanganda: qoldiq, yashirilgan mahsulotlar va nomlar bazada qoladi, dona narx SEED_CATALOG dan olinadi.
 PRICE_VERSION = "2026-10-26b"
+# Faqat yangi tovar qo'shilganda: seed'dagi, lekin bazada yo'q ID lar qo'shiladi, mavjud tovarlar (narx, qoldiq, rasm) o'zgarmaydi.
+SEED_ADD_VERSION = "2026-12-11-hdplus"
 def _load_seed():
     """Boshlang'ich katalog bitta faylda turadi: catalog.seed.json (do'kon sahifasi ham zaxira sifatida shuni o'qiydi)."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -230,6 +232,7 @@ def _reseed_if_new_version():
         _set_many("stock", {p["id"]: int(p.get("stock") or 0) for p in SEED_CATALOG})
         store_set("meta", "catalog_version", CATALOG_VERSION)
         store_set("meta", "price_version", PRICE_VERSION)
+        store_set("meta", "seed_add_version", SEED_ADD_VERSION)
     elif store_get("meta", "price_version") != PRICE_VERSION:
         log.info("Yangi narx versiyasi %s: faqat narxlar yangilanadi", PRICE_VERSION)
         cat = store_all("catalog")
@@ -237,6 +240,15 @@ def _reseed_if_new_version():
         _set_many("catalog", {pid: {**v, "retail": seed[pid]["retail"]}
                               for pid, v in cat.items() if pid in seed})
         store_set("meta", "price_version", PRICE_VERSION)
+    if store_get("meta", "seed_add_version") != SEED_ADD_VERSION:
+        cat = store_all("catalog")
+        new = [p for p in SEED_CATALOG if p["id"] not in cat]
+        if new:
+            log.info("Seed'dan %d ta yangi tovar qo'shiladi", len(new))
+            _set_many("catalog", {p["id"]: {k: p[k] for k in ("brand", "type", "name", "retail")} | {"active": True}
+                                  for p in new})
+            _set_many("stock", {p["id"]: int(p.get("stock") or 0) for p in new})
+        store_set("meta", "seed_add_version", SEED_ADD_VERSION)
     _catalog_version_ok = True
 
 def _ensure_catalog():
@@ -717,7 +729,7 @@ def handle_start(m):
         bot.send_message(m.chat.id, txt, reply_markup=main_kb(), parse_mode="HTML")
     else:
         txt = (f"{BRAND_HEAD}\n\nSalom, <b>{name}</b>! Bu bot telefon <b>ustalari</b> uchun:\n"
-               f"original change glass va batareyalar usta narxida, 1 donadan ham.\n\nRo'yxatdan o'tish uchun\n"
+               f"displey, change glass va batareyalar usta narxida, 1 donadan ham.\n\nRo'yxatdan o'tish uchun\n"
                f"<b>«📱 Telefon raqamimni yuborish»</b> tugmasini bosing 👇")
         bot.send_message(m.chat.id, txt, reply_markup=contact_kb(), parse_mode="HTML")
 

@@ -853,7 +853,7 @@
       <div class="logo">EKRANCHI <em>USTA</em></div>
       <div class="hero-count"><strong id="modelCount">456</strong> ta model</div>
     </div>
-    <h1 class="hero-title">Ustalar uchun<br>change glass va batareyalar</h1>
+    <h1 class="hero-title">Ustalar uchun<br>displey, change glass va batareyalar</h1>
     <p class="hero-note" id="heroNote">Usta narxi 1 donadan · <b>sensorga 1 oy kafolat</b></p>
   </header>
 
@@ -879,7 +879,7 @@
   <div class="filters" id="filters" data-views="catalog">
     <div class="chips brands" id="chips" role="toolbar" aria-label="Brendlar"></div>
     <div class="kind-seg" id="kindSeg" role="tablist" aria-label="Kategoriya">
-      <button type="button" data-kind="lcd" aria-pressed="true">📱 Change Glass <i id="kindLcd"></i></button>
+      <button type="button" data-kind="lcd" aria-pressed="true">📱 Ekranlar <i id="kindLcd"></i></button>
       <button type="button" data-kind="batt" aria-pressed="false">🔋 Batareyalar <i id="kindBatt"></i></button>
     </div>
     <div class="chips types" id="typeChips" role="toolbar" aria-label="Sifat turi"></div>
@@ -905,15 +905,15 @@
 
   <section class="home-extra app-only" data-views="home">
     <div class="rb-hero">
-      <h1>Change glass va batareyalar usta narxida</h1>
+      <h1>Displey, change glass va batareyalar usta narxida</h1>
       <p>Samsung · iPhone va <strong id="rbCount">600+</strong> ta model</p>
       <button type="button" class="rb-go" id="heroGo">Katalogga oʻtish <span aria-hidden="true">→</span></button>
       <div class="rb-phones" aria-hidden="true"><div class="rb-ph a"></div><div class="rb-ph b"></div></div>
     </div>
     <div class="quick">
-      <button type="button" data-quick="lcd"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path class="ac" d="M10.5 18.5h3"/></svg></i>Change Glass</button>
+      <button type="button" data-quick="lcd"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path class="ac" d="M10.5 18.5h3"/></svg></i>HD+ displey</button>
       <button type="button" data-quick="batt"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><path class="ac" d="M6.5 10v4M9.5 10v4M12.5 10v4"/></svg></i>Batareyalar</button>
-      <button type="button" data-quick="orig"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></i>Ramkasiz</button>
+      <button type="button" data-quick="orig"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></i>Change Glass</button>
       <button type="button" data-quick="brands"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect class="ac" x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></i>Brendlar</button>
       <button type="button" data-quick="repeat"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/></svg></i>Takrorlash</button>
       <button type="button" data-quick="orders"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path class="ac" d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></i>Buyurtmalar</button>
@@ -966,7 +966,7 @@
       <p class="hint" style="margin-top:8px"><b style="color:var(--ink)">Savollar.</b> Telegram botimizga yozing, admin javob beradi.</p>
     </div></details>
     <details class="p-card p-menu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.500"/></svg><span>Ilova haqida</span><i class="chev">›</i></summary><div class="p-in">
-      <p class="hint">Reboss Market: telefon ustalari uchun original change glass va batareyalar, usta narxida. Narx va qoldiq har doim ombor bilan bir xil.</p>
+      <p class="hint">Reboss Market: telefon ustalari uchun displey, change glass va batareyalar, usta narxida. Narx va qoldiq har doim ombor bilan bir xil.</p>
     </div></details>
   </section>
 
@@ -1309,8 +1309,8 @@ function startShop() {
   const byId = new Map(products.map(p => [String(p.id), p]));
 
   // Sifat: kod oxiri G (ARG, AHG, AVG, ASI, ACT) = HD, J (ARJ, ASJ, AHJ, AVJ, ACJ) = HD+; iPhone AII = Incell
-  const typeClass = (t, b) => /batt|batar/i.test(t) ? 'batt' : /\bfog\b/i.test(t) ? 'fog' : /yechma/i.test(t) ? 'yech' : /change\s*glass|original/i.test(t) && /iphone/i.test(b || '') ? 'origi' : /no\s*frame/i.test(t) ? 'orignf' : /change\s*glass|original/i.test(t) ? 'orig' : /oled/i.test(t) ? 'oled' : /servis/i.test(t) ? 'servis' : /tft/i.test(t) ? 'tft' : /premium/i.test(t) ? 'hdp' : /iphone/i.test(b || '') ? 'incell' : 'hd';
-  const TYPE_LABEL = { hd: 'Incell HD', hdp: 'Incell HD+', incell: 'Incell', oled: 'OLED', tft: 'TFT', servis: 'Servis', orig: 'Change Glass', orignf: 'Change Glass ramkasiz', origi: 'Change Glass', batt: 'Batareya', fog: 'Original FOG', yech: 'Original Yechma' };
+  const typeClass = (t, b) => /batt|batar/i.test(t) ? 'batt' : /\bfog\b/i.test(t) ? 'fog' : /yechma/i.test(t) ? 'yech' : /change\s*glass|original/i.test(t) && /iphone/i.test(b || '') ? 'origi' : /no\s*frame/i.test(t) ? 'orignf' : /change\s*glass|original/i.test(t) ? 'orig' : /oled/i.test(t) ? 'oled' : /servis/i.test(t) ? 'servis' : /tft/i.test(t) ? 'tft' : /premium|hd\+/i.test(t) ? 'hdp' : /iphone/i.test(b || '') ? 'incell' : 'hd';
+  const TYPE_LABEL = { hd: 'Incell HD', hdp: 'HD+', incell: 'Incell', oled: 'OLED', tft: 'TFT', servis: 'Servis', orig: 'Change Glass', orignf: 'Change Glass ramkasiz', origi: 'Change Glass', batt: 'Batareya', fog: 'Original FOG', yech: 'Original Yechma' };
   const TYPE_RES = { hd: '1280×720', hdp: '1600×720' };
   const TYPE_NOTE = { fog: '', batt: 'Batareya: original sigʻim, oshibka chiqmaydi', hd: 'Kundalik taʼmir uchun', hdp: 'Tiniqroq, originalga yaqin rang', incell: 'Arzon, kundalik taʼmir', oled: 'Eng yorqin, originalga eng yaqin', tft: 'Oddiy TFT ekran', servis: 'Servis qismi', orig: '', origi: '', orignf: '', yech: '' };
   const typeNote = (tc) => [TYPE_RES[tc], TYPE_NOTE[tc]].filter(Boolean).join(' · ');
@@ -2042,9 +2042,10 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       const k = b.dataset.quick;
       const pickKind = (kd) => { const kb = $('kindSeg').querySelector(`[data-kind="${kd}"]`); if (kb && kb.getAttribute('aria-pressed') !== 'true') kb.click(); };
       if (k === 'brands') { setView('catalog'); setCat('brands'); }
-      else if (k === 'models' || k === 'lcd') { openModels(null); pickKind('lcd'); typeChips.firstChild.click(); }
+      else if (k === 'models') { openModels(null); pickKind('lcd'); typeChips.firstChild.click(); }
+      else if (k === 'lcd') { openModels(null); pickKind('lcd'); (typeChips.querySelector('[data-t="hdp"]') || typeChips.firstChild).click(); }
       else if (k === 'batt') { openModels(null); pickKind('batt'); }
-      else if (k === 'orig') { openModels(null); pickKind('lcd'); (typeChips.querySelector('[data-t="orignf"]') || typeChips.firstChild).click(); }
+      else if (k === 'orig') { openModels(null); pickKind('lcd'); (typeChips.querySelector('[data-t="orig"]') || typeChips.querySelector('[data-t="origi"]') || typeChips.firstChild).click(); }
       else if (k === 'orders') setView('orders');
       else if (k === 'debt') setView('profile');
       else if (k === 'repeat') { lastItems().length ? $('repeatBtn').click() : (token ? setView('orders') : toast('Hali buyurtma bermagansiz')); }
