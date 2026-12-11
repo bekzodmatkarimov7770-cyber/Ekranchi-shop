@@ -497,8 +497,15 @@
     .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: rgba(255,255,255,.1); padding: 4px; border-radius: 12px; margin-top: 12px; }
     .seg2 button { border: 0; background: none; color: #D4E4FF; height: 36px; border-radius: 9px; font-weight: 600; font-size: 13.5px; }
     .seg2 button[aria-pressed="true"] { background: #fff; color: var(--mat); }
-    .app body[data-cat="brands"] #chips, .app body[data-cat="brands"] #typeChips,
-    .app body[data-cat="brands"] #list, .app body[data-cat="brands"] #resultMeta { display: none !important; }
+    .app body[data-view="catalog"][data-cat="brands"] #chips, .app body[data-view="catalog"][data-cat="brands"] #catChips,
+    .app body[data-view="catalog"][data-cat="brands"] #list, .app body[data-view="catalog"][data-cat="brands"] #resultMeta { display: none !important; }
+    /* ilovada eski LCD/Batareya segmenti va sifat chiplari o'rniga bitta bo'lim qatori */
+    .app #kindSeg, .app #typeChips { display: none !important; }
+    .chips.cats { display: none; }
+    .app .chips.cats { display: flex; padding: 2px 0 4px; }
+    .app .chips.cats .chip { flex: none; }
+    .chips.cats .chip { height: 36px; padding: 0 16px; font-size: 14px; font-weight: 700; border-radius: 999px; }
+    .app body[data-view="home"] #toolbar { padding-top: 10px; }
     .app body[data-cat="models"] .cat-brands { display: none !important; }
     .cat-brands { padding: 4px 12px 0; }
     .brand-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--hair); background: var(--card); border-radius: var(--r-md); text-align: left; }
@@ -882,13 +889,13 @@
       <button type="button" class="ab-ico" id="abBell" aria-label="Buyurtmalar yangiliklari"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/></svg></button>
       <button type="button" class="ab-ico" id="abCart" aria-label="Savat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.500l2.200 11h10.600L20.500 7H6.600"/><circle cx="9" cy="19.500" r="1.400"/><circle cx="17" cy="19.500" r="1.400"/></svg><span class="badge" id="abBadge" hidden></span></button>
     </div>
-    <button class="home-search" type="button" id="homeSearch">
+    <button class="home-search" type="button" id="homeSearch" hidden>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F6F86" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       Model yoki mahsulotni qidiring…
     </button>
   </header>
 
-  <header class="hero" data-views="home">
+  <header class="hero" data-views="none">
     <div class="hero-top">
       <div class="logo">EKRANCHI <em>USTA</em></div>
       <div class="hero-count"><strong id="modelCount">456</strong> ta model</div>
@@ -907,7 +914,7 @@
     </div>
   </div>
 
-  <div class="search-wrap" id="toolbar" data-views="catalog">
+  <div class="search-wrap" id="toolbar" data-views="home catalog">
     <label class="search" id="searchBox">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F6F86" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Model yoki mahsulotni qidiring…" aria-label="Model qidirish">
@@ -916,7 +923,8 @@
     </label>
   </div>
 
-  <div class="filters" id="filters" data-views="catalog">
+  <div class="filters" id="filters" data-views="home catalog">
+    <div class="chips cats" id="catChips" role="toolbar" aria-label="Boʻlimlar"></div>
     <div class="chips brands" id="chips" role="toolbar" aria-label="Brendlar"></div>
     <div class="kind-seg" id="kindSeg" role="tablist" aria-label="Kategoriya">
       <button type="button" data-kind="lcd" aria-pressed="true">📱 Ekranlar <i id="kindLcd"></i></button>
@@ -940,10 +948,10 @@
       <button type="button" id="watchBtn">Tasdiqlash</button>
     </div>
   </div>
-  <div class="result-meta" id="resultMeta" data-views="catalog"></div>
-  <main class="list" id="list" data-views="catalog"></main>
+  <div class="result-meta" id="resultMeta" data-views="home catalog"></div>
+  <main class="list" id="list" data-views="home catalog"></main>
 
-  <section class="home-extra app-only" data-views="home">
+  <section class="home-extra app-only" data-views="none">
     <div class="rb-hero">
       <h1>Displey, change glass va batareyalar usta narxida</h1>
       <p>Samsung · iPhone va <strong id="rbCount">600+</strong> ta model</p>
@@ -1104,14 +1112,6 @@
     </div>
     <div class="pd-foot" id="pdFoot"></div>
   </section>
-
-  <div class="onb" id="onb" hidden>
-    <div class="onb-logo">Reboss<em> Market</em></div>
-    <div class="onb-slide"><img id="onbImg" alt=""><h2 id="onbTitle"></h2><p id="onbText"></p></div>
-    <div class="onb-dots" id="onbDots"><i></i><i></i><i></i></div>
-    <button type="button" class="go" id="onbGo">Davom etish</button>
-    <button type="button" class="skip" id="onbSkip">Oʻtkazib yuborish</button>
-  </div>
 
   <nav class="tabs app-only" id="tabs" aria-label="Boʻlimlar">
     <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg>Asosiy</button>
@@ -1594,7 +1594,7 @@ function startShop() {
   document.addEventListener('focusin', (e) => { if (e.target.dataset && e.target.dataset.set) e.target.select(); });
 
   /* ---- kategoriya: LCD ekranlar / Batareyalar ---- */
-  const kindCount = (k, b) => groups.filter(g => g.kind === k && (!b || b === 'Barchasi' || g.brand === b)).length;
+  const kindCount = (k, b) => groups.filter(g => (k === 'all' || g.kind === k) && (!b || b === 'Barchasi' || g.brand === b)).length;
   $('kindLcd').textContent = kindCount('lcd'); $('kindBatt').textContent = kindCount('batt');
   if (!kindCount('batt')) $('kindSeg').hidden = true;
   function syncKind() {
@@ -1606,7 +1606,7 @@ function startShop() {
       if (c._row) { c._row.hidden = c.hidden; c._row.querySelector('small').textContent = n + ' ta model'; }
     });
     [...typeChips.children].forEach(c => { c.hidden = c.dataset.t !== 'all' && (c.dataset.t === 'batt') !== (kind === 'batt'); });
-    if (qtype !== 'all' && (qtype === 'batt') !== (kind === 'batt')) typeChips.firstChild.click();
+    if (kind !== 'all' && qtype !== 'all' && (qtype === 'batt') !== (kind === 'batt')) typeChips.firstChild.click();
     if (kind === 'batt') typeChips.hidden = true; else typeChips.hidden = false;
     const cur = [...chips.children].find(c => c.dataset.brand === brand);
     if (cur && cur.hidden) chips.firstChild.click();
@@ -1616,17 +1616,35 @@ function startShop() {
     haptic(); kind = b.dataset.kind; syncKind(); applyFilter();
   });
 
+  /* ---- bo'limlar: Hammasi / HD+ / Change Glass / Ramkasiz / Batareya ---- */
+  const catChips = $('catChips');
+  const CATS = [['all', 'all', 'Hammasi'], ['lcd', 'hdp', 'HD+'], ['lcd', 'orig', 'Change Glass'], ['lcd', 'orignf', 'Ramkasiz'], ['batt', 'all', 'Batareya']]
+    .filter(([k, t]) => k === 'all' || groups.some(g => g.kind === k && (t === 'all' || g.recs.some(r => TYPE_LABEL[r.tc] === TYPE_LABEL[t]))));
+  function pickCat(k, t) {
+    kind = k; qtype = t;
+    [...catChips.children].forEach(c => c.setAttribute('aria-pressed', String(c.dataset.k === k && c.dataset.t === t)));
+    typeChips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.t === t)));
+    syncKind(); applyFilter();
+  }
+  CATS.forEach(([k, t, label]) => {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'chip';
+    el.dataset.k = k; el.dataset.t = t; el.textContent = label;
+    el.onclick = () => { haptic(); pickCat(k, t); };
+    catChips.appendChild(el);
+  });
+  if (APP) pickCat('all', 'all');
+
   /* ---- filtr ---- */
   function applyFilter() {
     const nq = norm(query); let shown = 0;
     groups.forEach(g => {
       let vis = 0;
       g.recs.forEach(r => { const okT = qtype === 'all' || TYPE_LABEL[r.tc] === TYPE_LABEL[qtype]; r.el.hidden = !okT; if (okT) vis++; });
-      const ok = vis > 0 && g.kind === kind && (brand === 'Barchasi' || g.brand === brand) && (!nq || g.key.includes(nq));
+      const ok = vis > 0 && (kind === 'all' || g.kind === kind) && (brand === 'Barchasi' || g.brand === brand) && (!nq || g.key.includes(nq));
       g.el.hidden = !ok; if (ok) shown++;
     });
     emptyEl.hidden = shown > 0;
-    $('resultMeta').textContent = shown ? `${shown} ta model` + (brand !== 'Barchasi' ? `, ${brand}` : '') + (qtype !== 'all' && kind !== 'batt' ? `, ${TYPE_LABEL[qtype]}` : '') : '';
+    $('resultMeta').textContent = shown ? `${shown} ta model` + (brand !== 'Barchasi' ? `, ${brand}` : '') + (qtype !== 'all' && kind === 'lcd' ? `, ${TYPE_LABEL[qtype]}` : '') : '';
   }
   let qt;
   const syncSearch = () => { $('searchBox').classList.toggle('has-text', !!$('q').value); };
@@ -2156,25 +2174,6 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
     $('ordFilter').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return;
       ordFilter = b.dataset.f; $('ordFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderOrders(); });
 
-    /* birinchi ochilishdagi tanishtiruv */
-    const SLIDES = [
-      ['img/partiya.svg', 'Change glass va batareyalar ombori', 'Samsung va iPhone uchun original qismlar: narx va qoldiq har doim ombor bilan bir xil.'],
-      ['img/kafolat.svg', 'Usta narxi 1 donadan', 'Bitta ekran kerak boʻlsa ham usta narxida oling: minimal miqdor yoʻq. Doimiy ustalarga nasiya.'],
-      ['img/yetkazish.svg', 'Kafolat va yetkazish', 'Oʻrnatishdan oldin usta tekshiradi, keyin sensorga 1 oy kafolat. Viloyatlarga BTS, shahar ichida taksi.']
-    ];
-    let slide = 0;
-    const showSlide = () => {
-      const [img, t, tx] = SLIDES[slide];
-      $('onbImg').src = img; $('onbTitle').textContent = t; $('onbText').textContent = tx;
-      [...$('onbDots').children].forEach((d, i) => d.classList.toggle('on', i === slide));
-      $('onbGo').textContent = slide === SLIDES.length - 1 ? 'Boshlash' : 'Davom etish';
-      $('onbSkip').style.visibility = slide === SLIDES.length - 1 ? 'hidden' : 'visible';
-    };
-    const endOnb = () => { $('onb').hidden = true; try { localStorage.setItem('ek_onb', '1'); } catch (e) {} };
-    $('onbGo').onclick = () => { haptic(); if (slide < SLIDES.length - 1) { slide++; showSlide(); } else endOnb(); };
-    $('onbSkip').onclick = endOnb;
-    if (!readLocal('ek_onb', null)) { showSlide(); $('onb').hidden = false; }
-
     $('pSave').onclick = () => {
       const old = readLocal('ek_info', null) || {};
       const inf = { n: $('pName').value.trim().slice(0, 30), d: old.d || delivery, a: old.a || '' };
@@ -2227,7 +2226,6 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !token && readPending() && !loginPoll) pollLogin(); });
     // Android "orqaga" tugmasi: avval oyna yopiladi, keyin bosh sahifaga qaytadi, oxirida ilovadan chiqadi
     window.__appBack = () => {
-      if (!$('onb').hidden) { endOnb(); return true; }
       if (document.querySelector('.sheet.open:not(#cartSheet):not(#prodSheet)')) { closeSheets(); return true; }
       if (pd) { closeProduct(); return true; }
       if (view === 'catalog' && document.body.dataset.cat === 'models') { setCat('brands'); window.scrollTo(0, 0); return true; }
