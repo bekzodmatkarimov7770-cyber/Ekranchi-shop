@@ -164,7 +164,7 @@
     /* ============ Mahsulot rasmi (admin paneldan qo'shiladi) ============ */
     .thumb { width: 44px; height: 70px; border-radius: 9px; overflow: hidden; background: #EEF3FA; align-self: start; border: 1px solid var(--hair); }
     .row.grp .thumb { height: 56px; }
-    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .row.out .thumb { opacity: .55; }
     .empty img { width: 150px; height: auto; display: block; margin: 0 auto 14px; }
 
@@ -485,7 +485,7 @@
     .pop-track::-webkit-scrollbar { display: none; }
     .pop-card { flex: none; width: 138px; border: 1px solid var(--hair); background: var(--card); border-radius: 16px; padding: 10px; text-align: left; }
     .pop-art { height: 92px; border-radius: 11px; background: var(--paper); display: grid; place-items: center; margin-bottom: 8px; overflow: hidden; }
-    .pop-art img { width: 100%; height: 100%; object-fit: cover; }
+    .pop-art img { width: 100%; height: 100%; object-fit: contain; padding: 6px; box-sizing: border-box; }
     .pop-art .glyph { width: 40px; height: 68px; align-self: center; }
     .pop-card small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
     .pop-card b { display: block; font-size: 13.5px; line-height: 1.25; margin: 2px 0 6px; height: 34px; overflow: hidden; }
@@ -660,6 +660,7 @@
     .glyph.ak-tft { background: linear-gradient(160deg, #F2F5FA, #DDE5F0); }
     .glyph.ak-batt { background: linear-gradient(160deg, #EAF8EF, #CDEFD9); }
     .row.grp .glyph, .row .glyph { width: 72px; height: 72px; }
+    .row.grp .thumb, .row .thumb { width: 72px; height: 72px; background: #fff; padding: 4px; box-sizing: border-box; border-radius: 14px; }
     .line .glyph { width: 48px; height: 48px; border-radius: 12px; }
     .pop-art .glyph { width: 64px; height: 76px; }
     .pd-art .glyph { width: 170px; height: 200px; border-radius: 24px; transform: none; box-shadow: 0 18px 36px -18px rgba(10,40,100,.5); }
