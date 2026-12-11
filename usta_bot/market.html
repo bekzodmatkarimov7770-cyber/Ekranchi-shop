@@ -485,7 +485,8 @@
     .pop-track::-webkit-scrollbar { display: none; }
     .pop-card { flex: none; width: 138px; border: 1px solid var(--hair); background: var(--card); border-radius: 16px; padding: 10px; text-align: left; }
     .pop-art { height: 92px; border-radius: 11px; background: var(--paper); display: grid; place-items: center; margin-bottom: 8px; overflow: hidden; }
-    .pop-art img { width: 100%; height: 100%; object-fit: contain; padding: 6px; box-sizing: border-box; }
+    .pop-art { position: relative; }
+    .pop-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6px; box-sizing: border-box; background: #fff; }
     .pop-art .glyph { width: 40px; height: 68px; align-self: center; }
     .pop-card small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
     .pop-card b { display: block; font-size: 13.5px; line-height: 1.25; margin: 2px 0 6px; height: 34px; overflow: hidden; }
@@ -834,7 +835,8 @@
     .app .row.grp > .glyph.ak-batt { background: linear-gradient(160deg, #EAF8EF, #CDEFD9); }
     .app .row.grp > .glyph .pa { height: 78%; }
     .app .row.grp > .thumb { border-bottom: 1px solid var(--hair); }
-    .app .row.grp > .thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .app .row.grp > .thumb { display: block; position: relative; }
+    .app .row.grp > .thumb img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
     .app .row.grp .info { padding: 10px 10px 4px; }
     .app .row.grp .name { font-size: 15px; margin: 3px 0 2px; }
     .app .row.grp .alts { font-size: 11.5px; margin: 0 0 2px; -webkit-line-clamp: 1; }
@@ -851,8 +853,9 @@
     .app .row.grp .act .stepper input { flex: 1; width: auto; min-width: 0; }
     .app .row.grp.in-cart { box-shadow: 0 0 0 2px var(--lime); border-color: transparent; }
     .app .row.grp.out > .thumb, .app .row.grp.out > .glyph { opacity: .5; }
-    .pd-art.photo { background: #fff; border: 1px solid var(--hair); }
-    .pd-art.photo img { padding: 12px; box-sizing: border-box; }
+    /* rasm katakni to'liq egallaydi va kesilmaydi (grid ichida height:100% ishlamaydi, shuning uchun absolute) */
+    .pd-art.photo { background: #fff; border: 1px solid var(--hair); display: block; position: relative; height: 300px; }
+    .pd-art.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 12px; box-sizing: border-box; }
     .onb { background: var(--night); }
     .onb .go { background: var(--lime); color: var(--night); }
 
