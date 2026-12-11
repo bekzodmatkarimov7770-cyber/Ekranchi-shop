@@ -1642,6 +1642,9 @@ function startShop() {
       g.recs.forEach(r => { const okT = qtype === 'all' || TYPE_LABEL[r.tc] === TYPE_LABEL[qtype]; r.el.hidden = !okT; if (okT) vis++; });
       const ok = vis > 0 && (kind === 'all' || g.kind === kind) && (brand === 'Barchasi' || g.brand === brand) && (!nq || g.key.includes(nq));
       g.el.hidden = !ok; if (ok) shown++;
+      // kartadagi rasm: filtrdan o'tgan birinchi rasmli variant (ramkali/ramkasiz o'z rasmi bilan)
+      const im = ok && g.el.querySelector('.thumb img');
+      if (im) { const r = g.recs.find(x => !x.el.hidden && /^https:\/\/\S+$/.test(x.p.img || '')); if (r && im.getAttribute('src') !== r.p.img) im.src = r.p.img; }
     });
     emptyEl.hidden = shown > 0;
     $('resultMeta').textContent = shown ? `${shown} ta model` + (brand !== 'Barchasi' ? `, ${brand}` : '') + (qtype !== 'all' && kind === 'lcd' ? `, ${TYPE_LABEL[qtype]}` : '') : '';
@@ -2132,7 +2135,9 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       $('pdTitle').textContent = `${p.brand} ${p._pm.main}`;
       $('pdName').textContent = p._pm.main + (p._pm.tags.includes('Ramkali') ? ' (ramkali)' : '');
       $('pdBrand').innerHTML = brandMark(p.brand, 13);
-      const art = $('pdArt'), photo = (g.vars.find(v => /^https:\/\/\S+$/.test(v.img || '')) || {}).img;
+      // tanlangan variantning o'z rasmi; bo'lmasa modelning boshqa rasmi
+      const hasImg = v => /^https:\/\/\S+$/.test(v.img || '');
+      const art = $('pdArt'), photo = hasImg(p) ? p.img : (g.vars.find(hasImg) || {}).img;
       art.innerHTML = ''; art.classList.toggle('photo', !!photo);
       if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; im.src = photo; im.onerror = () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand); }; art.appendChild(im); }
       else art.innerHTML = glyphHTML(r.tc, r.p.brand);
