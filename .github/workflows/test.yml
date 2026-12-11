@@ -18,3 +18,6 @@ jobs:
       - run: python -m pytest -q
       - name: Sahifalardagi JavaScript sintaksisi
         run: node tests/check_js.mjs
+      - name: Ekranchi Usta boti testlari
+        working-directory: usta_bot
+        run: python -m pytest -q && node tests/check_js.mjs
