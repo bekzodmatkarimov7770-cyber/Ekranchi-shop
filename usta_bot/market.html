@@ -821,6 +821,38 @@
     .save-note { color: #4F7F12 !important; }
     .app #promo { display: none !important; }   /* reklama o'rniga qora banner */
 
+    /* ============ KATALOG: 2 ustunli grid (rasm asosiy o'rinda) ============ */
+    .app .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 12px; align-items: stretch; }
+    .app .list > .empty { grid-column: 1 / -1; }
+    .app .row.grp { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; border-radius: 18px;
+      contain-intrinsic-size: auto 300px; background: #fff; align-items: stretch; text-align: left; }
+    .app .row.grp .meta { justify-content: flex-start; }
+    .app .row.grp > .thumb, .app .row.grp > .glyph { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; border: 0;
+      background: #fff; padding: 10px; box-sizing: border-box; display: grid; place-items: center; box-shadow: none; }
+    .app .row.grp > .glyph { background: linear-gradient(160deg, #F3F5EF, #E4E9DD); }
+    .app .row.grp > .glyph.ak-dark { background: linear-gradient(160deg, #1A1F1C, #2E382F); }
+    .app .row.grp > .glyph.ak-batt { background: linear-gradient(160deg, #EAF8EF, #CDEFD9); }
+    .app .row.grp > .glyph .pa { height: 78%; }
+    .app .row.grp > .thumb { border-bottom: 1px solid var(--hair); }
+    .app .row.grp > .thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .app .row.grp .info { padding: 10px 10px 4px; }
+    .app .row.grp .name { font-size: 15px; margin: 3px 0 2px; }
+    .app .row.grp .alts { font-size: 11.5px; margin: 0 0 2px; -webkit-line-clamp: 1; }
+    .app .row.grp .vars { padding: 4px 8px 8px; gap: 6px; margin-top: auto; }
+    .app .row.grp .var { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; border-radius: 12px; }
+    .app .row.grp .var .vhead { flex-wrap: wrap; gap: 4px; }
+    .app .row.grp .var .vnote { display: none; }
+    .app .row.grp .type-tag { font-size: 10.5px; padding: 2px 6px; }
+    .app .row.grp .price b { font-size: 15px; }
+    .app .row.grp .price small { display: none; }
+    .app .row.grp .price .low { font-size: 11px; }
+    .app .row.grp .act .add { width: 100%; height: 36px; padding: 0; font-size: 13px; }
+    .app .row.grp .act .stepper { width: 100%; height: 36px; justify-content: space-between; }
+    .app .row.grp .act .stepper input { flex: 1; width: auto; min-width: 0; }
+    .app .row.grp.in-cart { box-shadow: 0 0 0 2px var(--lime); border-color: transparent; }
+    .app .row.grp.out > .thumb, .app .row.grp.out > .glyph { opacity: .5; }
+    .pd-art.photo { background: #fff; border: 1px solid var(--hair); }
+    .pd-art.photo img { padding: 12px; box-sizing: border-box; }
     .onb { background: var(--night); }
     .onb .go { background: var(--lime); color: var(--night); }
 
@@ -829,6 +861,7 @@
     }
     @media (min-width: 640px) {
       .list, .result-meta { max-width: 640px; margin-left: auto; margin-right: auto; }
+      .app .list { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; }
       .search-wrap > *, .filters > * { max-width: 616px; margin-left: auto; margin-right: auto; }
       .sheet { max-width: 560px; margin: 0 auto; }
       .dock { max-width: 600px; margin: 0 auto; }
@@ -2075,8 +2108,8 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       $('pdName').textContent = p._pm.main + (p._pm.tags.includes('Ramkali') ? ' (ramkali)' : '');
       $('pdBrand').innerHTML = brandMark(p.brand, 13);
       const art = $('pdArt'), photo = (g.vars.find(v => /^https:\/\/\S+$/.test(v.img || '')) || {}).img;
-      art.innerHTML = '';
-      if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; im.src = photo; im.onerror = () => { art.innerHTML = glyphHTML(r.tc, r.p.brand); }; art.appendChild(im); }
+      art.innerHTML = ''; art.classList.toggle('photo', !!photo);
+      if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; im.src = photo; im.onerror = () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand); }; art.appendChild(im); }
       else art.innerHTML = glyphHTML(r.tc, r.p.brand);
       $('pdVars').innerHTML = g.recs.map((x, i) => `<button type="button" data-var="${i}" class="${x.out ? 'out' : ''}" aria-pressed="${x === r}">${TYPE_LABEL[x.tc]}${x.p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''}</button>`).join('');
       $('pdRetail').textContent = fmt(p.retail);
