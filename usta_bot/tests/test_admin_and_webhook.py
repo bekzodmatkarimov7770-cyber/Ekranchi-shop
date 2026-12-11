@@ -173,3 +173,46 @@ def test_contact_goes_to_chosen_admin(api, monkeypatch):
     api.bot.copy_message.side_effect = lambda to, frm, mid: t.SimpleNamespace(message_id=600)
     api.handle_customer_question(_msg(42))
     assert [c.args[0] for c in api.bot.copy_message.call_args_list] == [888]
+
+
+# ---- tovar rasmi: admin paneldan yuklash ----
+PNG_1PX = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+
+
+def test_admin_uploads_photo_and_adds_product(api, client):
+    from unittest.mock import MagicMock
+    fid = "AgACAgIAAxkBAAIBQ2bXtovar_rasmi_123"
+    sent = MagicMock(); sent.photo = [MagicMock(file_id="kichik"), MagicMock(file_id=fid)]; sent.message_id = 5
+    api.bot.send_photo.return_value = sent
+    r = client.post("/api/index?admin=img_upload", headers=auth(api), json={"data": PNG_1PX})
+    assert r.status_code == 200, r.get_json()
+    url = r.get_json()["url"]
+    assert url.startswith("https://") and url.endswith(f"?img={fid}")
+    api.bot.delete_message.assert_called_once()          # admin chatida rasm qolmaydi
+    r = client.post("/api/index?admin=catalog_save", headers=auth(api), json={"changes": [
+        {"id": "new", "brand": "Samsung", "type": "Original Change Glass", "name": "S26 Ultra", "retail": 2100000,
+         "stock": 4, "img": url}]})
+    assert r.status_code == 200, r.get_json()
+    new = [p for p in api.get_catalog().values() if p["name"] == "S26 Ultra"][0]
+    assert new["img"] == url and new["stock"] == 4 and new["retail"] == 2100000
+    pub = client.get("/api/index?catalog=1").get_json()["products"]
+    assert any(p.get("img") == url for p in pub)
+
+
+def test_photo_upload_rejects_bad_input(api, client):
+    assert client.post("/api/index?admin=img_upload", json={"data": PNG_1PX}).status_code == 401
+    for bad in ("", "data:text/html;base64,PGI+", "data:image/png;base64,@@@", "https://x.uz/a.png"):
+        assert client.post("/api/index?admin=img_upload", headers=auth(api), json={"data": bad}).status_code == 400
+    big = "data:image/jpeg;base64," + "A" * 4_800_000
+    assert client.post("/api/index?admin=img_upload", headers=auth(api), json={"data": big}).status_code == 400
+    api.bot.send_photo.assert_not_called()
+
+
+def test_product_image_is_served_from_telegram(api, client):
+    from unittest.mock import MagicMock
+    api.bot.get_file.return_value = MagicMock(file_path="photos/file_1.jpg")
+    api.bot.download_file.return_value = b"\xff\xd8rasm"
+    r = client.get("/api/index?img=AgACAgIAAxkBAAIBQ2bXtovar_rasmi_123")
+    assert r.status_code == 200 and r.data == b"\xff\xd8rasm" and r.mimetype == "image/jpeg"
+    assert "immutable" in r.headers["Cache-Control"]
+    assert client.get("/api/index?img=../../etc").status_code == 400

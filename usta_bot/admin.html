@@ -171,6 +171,13 @@
     .newform { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .newform .full { grid-column: 1 / -1; }
     .newform input, .newform select { width: 100%; }
+    .np-photo { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; border: 1.5px dashed var(--hair); border-radius: 12px; padding: 10px; background: #fff; cursor: pointer; }
+    .np-photo .ph { width: 64px; height: 84px; border-radius: 10px; background: var(--paper) center/cover no-repeat; display: grid; place-items: center; font-size: 26px; flex: none; border: 1px solid var(--hair); }
+    .np-photo b { display: block; font-size: 14px; }
+    .np-photo small { color: var(--muted); font-size: 12.5px; }
+    .np-photo.busy { opacity: .6; pointer-events: none; }
+    .np-photo.has .ph { font-size: 0; }
+    .p-img .up { flex: none; height: 36px; border: 1px solid var(--hair); background: var(--paper); border-radius: 9px; padding: 0 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
     .more { width: 100%; margin-top: 8px; }
     .hint { font-size: 12.5px; color: var(--muted); }
 
@@ -262,7 +269,7 @@
         </div>
         <div class="chips" style="margin-bottom:12px">
           <button class="chip" type="button" id="openBulk">± Narxlarni foizda oʻzgartirish</button>
-          <button class="chip" type="button" id="openNew">+ Yangi model</button>
+          <button class="chip" type="button" id="openNew">+ Yangi tovar qoʻshish</button>
         </div>
         <div class="bulk" id="bulkBox" hidden>
           <div class="hint">Hozir roʻyxatda koʻrinib turgan <b id="bulkCount">0</b> ta modelga qoʻllanadi. Saqlashdan oldin tekshirib chiqasiz.</div>
@@ -274,12 +281,15 @@
         </div>
         <div class="bulk" id="newBox" hidden>
           <div class="newform">
-            <input id="nBrand" list="brandList" placeholder="Brend (Samsung, Redmi…)" aria-label="Brend">
-            <input id="nType" list="typeList" placeholder="Turi (IPS LCD, OLED…)" aria-label="Turi">
-            <input class="full" id="nName" placeholder="Model nomi, masalan A15 / M15" aria-label="Model nomi">
-            <input id="nRetail" type="number" inputmode="numeric" placeholder="Narx (1 dona)" aria-label="Narx">
+            <label class="np-photo" id="nPhotoBox"><span class="ph" id="nPhotoPh">📷</span>
+              <span><b id="nPhotoTxt">Rasm yuklash</b><small>Tovar rasmi: telefondan yoki kompyuterdan tanlang (ixtiyoriy)</small></span>
+              <input type="file" id="nPhoto" accept="image/*" hidden></label>
+            <input id="nBrand" list="brandList" placeholder="Brend (Samsung, iPhone…)" aria-label="Brend">
+            <input id="nType" list="typeList" placeholder="Turi (Original Change Glass…)" aria-label="Turi">
+            <input class="full" id="nName" placeholder="Model nomi, masalan S24 Ultra" aria-label="Model nomi">
+            <input id="nRetail" type="number" inputmode="numeric" placeholder="Usta narxi (soʻm)" aria-label="Narx">
             <input id="nStock" type="number" inputmode="numeric" placeholder="Qoldiq (dona)" aria-label="Qoldiq">
-            <button class="btn primary" type="button" id="nAdd">Modelni qoʻshish</button>
+            <button class="btn primary" type="button" id="nAdd">Tovarni qoʻshish</button>
           </div>
           <datalist id="brandList"></datalist><datalist id="typeList"></datalist>
         </div>
@@ -630,7 +640,8 @@
           <input type="number" inputmode="numeric" data-f="stock" value="${st}" aria-label="Qoldiq"><button type="button" data-step="1" aria-label="Koʻpaytirish">+</button></div></div>
       </div>
       <div class="p-img">${okImg(val(p, 'img')) ? `<img src="${esc(val(p, 'img'))}" alt="" loading="lazy">` : ''}
-        <input type="url" inputmode="url" data-img placeholder="Rasm havolasi (https://…), ixtiyoriy" value="${esc(val(p, 'img') || '')}" aria-label="Rasm havolasi"></div></article>`;
+        <input type="url" inputmode="url" data-img placeholder="Rasm havolasi (https://…), ixtiyoriy" value="${esc(val(p, 'img') || '')}" aria-label="Rasm havolasi">
+        <button class="up" type="button" data-up="${esc(p.id)}">📷 Yuklash</button></div></article>`;
   }
   function renderProducts() {
     if (!catalog) return;
@@ -691,13 +702,46 @@
     list.forEach(p => setEdit(p.id, 'retail', r(+val(p, 'retail'))));
     renderProducts(); toast(`${list.length} ta modelga ${pct > 0 ? '+' : ''}${pct}% qoʻllandi. Tekshirib, Saqlash ni bosing`);
   };
+  /* ---- rasm yuklash: brauzerda kichraytirib (1000px, JPEG), serverga yuboriladi ---- */
+  function shrinkImage(file) {
+    return new Promise((res, rej) => {
+      if (!/^image\//.test(file.type)) { rej(new Error('Rasm fayl tanlang')); return; }
+      const fr = new FileReader();
+      fr.onerror = () => rej(new Error('Faylni oʻqib boʻlmadi'));
+      fr.onload = () => { const im = new Image();
+        im.onerror = () => rej(new Error('Bu rasmni ochib boʻlmadi (JPG yoki PNG tanlang)'));
+        im.onload = () => { const k = Math.min(1, 1000 / Math.max(im.width, im.height));
+          const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          res(c.toDataURL('image/jpeg', 0.85)); };
+        im.src = fr.result; };
+      fr.readAsDataURL(file);
+    });
+  }
+  async function uploadImage(file) { const data = await shrinkImage(file); const d = await api('img_upload', { data }); return d.url; }
+  let nImg = '';
+  const setNewPhoto = (u) => { nImg = u; $('nPhotoBox').classList.toggle('has', !!u);
+    $('nPhotoPh').style.backgroundImage = u ? `url("${u}")` : ''; $('nPhotoTxt').textContent = u ? 'Rasm yuklandi ✓ (almashtirish uchun bosing)' : 'Rasm yuklash'; };
+  $('nPhoto').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    $('nPhotoBox').classList.add('busy'); $('nPhotoTxt').textContent = 'Yuklanmoqda…';
+    try { setNewPhoto(await uploadImage(f)); toast('Rasm yuklandi'); }
+    catch (err) { setNewPhoto(nImg); if (err.message !== 'auth') toast(err.message); }
+    $('nPhotoBox').classList.remove('busy'); };
+  const upInput = document.createElement('input'); upInput.type = 'file'; upInput.accept = 'image/*'; let upPid = null;
+  upInput.onchange = async () => { const f = upInput.files[0]; upInput.value = ''; const pid = upPid; if (!f || !pid) return;
+    const btn = document.querySelector(`[data-up="${CSS.escape(pid)}"]`); if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+    try { const u = await uploadImage(f); setEdit(pid, 'img', u); const p = catalog.find(x => x.id === pid);
+      const el = document.querySelector(`.prod[data-pid="${CSS.escape(pid)}"]`); if (el && p) el.outerHTML = prodHTML(p);
+      toast('Rasm yuklandi. Saqlash ni bosing'); }
+    catch (err) { if (err.message !== 'auth') toast(err.message); if (btn) { btn.disabled = false; btn.textContent = '📷 Yuklash'; } } };
+  $('products').addEventListener('click', e => { const b = e.target.closest('[data-up]'); if (b) { upPid = b.dataset.up; upInput.click(); } });
   $('nAdd').onclick = async () => {
     const ch = { id: 'new', brand: $('nBrand').value.trim(), type: $('nType').value.trim(), name: $('nName').value.trim(),
-      retail: +$('nRetail').value, stock: +$('nStock').value || 0, active: true };
-    if (!ch.brand || !ch.name || !ch.retail) { toast('Brend, nom va narxni kiriting'); return; }
+      retail: +$('nRetail').value, stock: +$('nStock').value || 0, active: true, ...(nImg ? { img: nImg } : {}) };
+    if (!ch.brand || !ch.type || !ch.name || !ch.retail) { toast('Brend, tur, nom va narxni kiriting'); return; }
     $('nAdd').disabled = true;
     try { const d = await api('catalog_save', { changes: [ch] }); catalog = d.products.sort((a, b) => +a.id - +b.id);
-      ['nName', 'nRetail', 'nStock'].forEach(id => $(id).value = ''); renderBrands(); renderProducts(); updateProdBadges(); toast('Model qoʻshildi, doʻkonda koʻrinadi'); }
+      ['nName', 'nRetail', 'nStock'].forEach(id => $(id).value = ''); setNewPhoto(''); renderBrands(); renderProducts(); updateProdBadges(); toast('Model qoʻshildi, doʻkonda koʻrinadi'); }
     catch (e) { if (e.message !== 'auth') toast(e.message); }
     $('nAdd').disabled = false;
   };

@@ -22,7 +22,7 @@ from flask import Flask, request, jsonify
 import telebot
 from telebot.types import ReplyKeyboardMarkup, ReplyKeyboardRemove, KeyboardButton, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton, MenuButtonDefault, MenuButtonWebApp
 from html import escape
-import json, os, io, csv, hmac, hashlib, time, logging, re, secrets, types, requests
+import json, os, io, csv, hmac, hashlib, time, logging, re, secrets, types, requests, base64
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("reboss_market")
@@ -734,6 +734,7 @@ def handle_stat(m):
     txt += (f"\n🧾 Buyurtmalar: <b>{len(orders)} ta</b>"
             f"\n📒 Nasiya: <b>{len(debts)} ta usta, {money(sum(int(d['bal']) for d in debts))} so'm</b>"
             f"\n\n📊 To'liq ma'lumot: /panel\n📣 Hammaga xabar: /hammaga"
+            f"\n🆕 Yangi tovar qo'shish: /panel → Tovarlar → Yangi model"
             f"\n📒 Qarzdorlar: /qarzlar\n💵 To'lov yozish: /tolov &lt;ID yoki raqam&gt; &lt;summa&gt;"
             f"\n➕ Qo'lda qarz yozish: /qarzga &lt;ID yoki raqam&gt; &lt;summa&gt; [izoh]")
     if not REDIS_URL:
@@ -1164,6 +1165,48 @@ def bc_choose_kb():
         kb.add(InlineKeyboardButton(f"📤 {label} ({n[g]} ta)", callback_data=f"bc:{g}"))
     kb.add(InlineKeyboardButton("❌ Bekor qilish", callback_data="bc:cancel"))
     return kb
+
+
+# ===================== YANGI TOVAR (admin) =====================
+# Rasm Telegram serverida saqlanadi (file_id), sayt uni /api/index?img=<file_id> orqali ko'rsatadi.
+FILE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{20,250}$")
+
+def img_url(file_id):
+    return f"{PUBLIC_URL}/api/index?img={file_id}"
+
+
+
+def serve_img(fid):
+    if not FILE_ID_RE.match(fid or ""):
+        return "Bad request", 400
+    try:
+        f = bot.get_file(fid)
+        data = bot.download_file(f.file_path)
+    except Exception:
+        log.exception("rasm olinmadi")
+        return "Not found", 404
+    path = (f.file_path or "").lower()
+    ct = "image/png" if path.endswith(".png") else "image/webp" if path.endswith(".webp") else "image/jpeg"
+    resp = app.response_class(data, mimetype=ct)
+    resp.headers["Cache-Control"] = "public, max-age=31536000, s-maxage=31536000, immutable"
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    return resp
+
+
+def upload_photo_bytes(raw, name="tovar.jpg"):
+    """Rasmni adminga yuborib file_id oladi, keyin xabarni o'chiradi. Telegram rasm ombori vazifasini bajaradi."""
+    for aid in ADMIN_IDS:
+        try:
+            msg = bot.send_photo(aid, telebot.types.InputFile(io.BytesIO(raw), file_name=name),
+                                 disable_notification=True)
+            fid = msg.photo[-1].file_id
+            try: bot.delete_message(aid, msg.message_id)
+            except Exception: pass
+            return fid
+        except Exception:
+            log.exception("rasm yuklanmadi -> %s", aid)
+    return None
+
 
 
 @bot.message_handler(commands=['hammaga'])
@@ -1859,6 +1902,21 @@ def admin_api():
     if action == "catalog" and request.method == "GET":
         cat = get_catalog(include_hidden=True)
         return jsonify({"products": sorted(cat.values(), key=lambda p: int(p["id"]) if str(p["id"]).isdigit() else 0)})
+    if action == "img_upload" and request.method == "POST":
+        body = request.get_json(silent=True) or {}
+        mm = re.match(r"^data:image/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=\s]+)$", str(body.get("data") or ""))
+        if not mm:
+            return jsonify({"error": "Rasm fayli kerak (JPG, PNG yoki WEBP)."}), 400
+        try:
+            raw = base64.b64decode(re.sub(r"\s", "", mm.group(2)), validate=True)
+        except Exception:
+            return jsonify({"error": "Rasmni o'qib bo'lmadi."}), 400
+        if len(raw) > 3_500_000:
+            return jsonify({"error": "Rasm juda katta: 3 MB gacha bo'lsin."}), 400
+        fid = upload_photo_bytes(raw, "tovar." + ("png" if mm.group(1) == "png" else "jpg"))
+        if not fid:
+            return jsonify({"error": "Rasm yuklanmadi: botga admin /start bosganini tekshiring."}), 502
+        return jsonify({"ok": True, "url": img_url(fid)})
     if action == "catalog_save" and request.method == "POST":
         body = request.get_json(silent=True) or {}
         cat = get_catalog(include_hidden=True)
@@ -2114,6 +2172,8 @@ def app_api():
 @app.route('/', defaults={'path': ''}, methods=['POST', 'GET'])
 @app.route('/<path:path>', methods=['POST', 'GET'])
 def webhook(path):
+    if "img" in request.args and request.method == "GET":
+        return serve_img(request.args.get("img", ""))
     if "catalog" in request.args and request.method == "GET":
         return public_catalog()
     if "admin" in request.args:
