@@ -60,7 +60,7 @@ CATALOG_VERSION = "2026-12-11"
 # Faqat narxlar yangilanganda: qoldiq, yashirilgan mahsulotlar va nomlar bazada qoladi, dona narx SEED_CATALOG dan olinadi.
 PRICE_VERSION = "2026-10-26b"
 # Faqat yangi tovar qo'shilganda: seed'dagi, lekin bazada yo'q ID lar qo'shiladi, mavjud tovarlar (narx, qoldiq, rasm) o'zgarmaydi.
-SEED_ADD_VERSION = "2026-12-11-hdplus"
+SEED_ADD_VERSION = "2026-12-11-xiaomi-hdplus"
 def _load_seed():
     """Boshlang'ich katalog bitta faylda turadi: catalog.seed.json (do'kon sahifasi ham zaxira sifatida shuni o'qiydi)."""
     here = os.path.dirname(os.path.abspath(__file__))
