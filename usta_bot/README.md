@@ -1,6 +1,8 @@
-# Ekranchi Usta
+# Reboss Market
 
-Telefon **ustalari** uchun ehtiyot qism boti. Displey_Uzz asosida qilingan, alohida bot va alohida Vercel loyiha.
+Telefon **ustalari** uchun ehtiyot qism boti va Telegram Mini App do'koni. Displey_Uzz asosida qilingan, alohida bot va alohida Vercel loyiha.
+
+Dizayn: qora + lime (Reboss Market referensi), pastki menyu: Asosiy, Katalog, Savatcha, Buyurtmalar, Profil.
 
 ## Ustalar uchun nima bor
 
@@ -14,7 +16,7 @@ Telefon **ustalari** uchun ehtiyot qism boti. Displey_Uzz asosida qilingan, aloh
 | `📋 Buyurtmalarim` | oxirgi 8 ta buyurtma, holati, `🔁 qayta buyurtma qilish` |
 | `💳 Qarzim` | nasiya balansi va oxirgi harakatlar |
 | `💬 Adminga yozish` | savol adminga boradi, admin reply qilsa javob ustaga qaytadi. Topilmagan qidiruv ham adminga ketadi |
-| Do'kon sahifasi | eski `🛍 Do'konni ochish` (web app) ham ishlaydi |
+| Do'kon (Mini App) | chap pastdagi **«Do'kon»** tugmasi: usta Telegram orqali avtomatik kiradi, buyurtmalari, ustaxonasi va nasiyasi Profil/Buyurtmalar bo'limida ko'rinadi. Pastdagi `🛍 Do'konni ochish` tugmasi ham ishlaydi (u yerdan buyurtma botga `sendData` bilan ketadi) |
 
 ## Admin uchun
 
@@ -27,7 +29,7 @@ Telefon **ustalari** uchun ehtiyot qism boti. Displey_Uzz asosida qilingan, aloh
 ## Vercel'ga joylash
 
 1. Vercel'da yangi loyiha oching, shu repozitoriyni tanlang va **Root Directory** ni `usta_bot` qiling. Framework: **Other**.
-2. Manzil standart `ekranchi-usta.vercel.app`. Boshqa bo'lsa, `PUBLIC_URL` va `WEB_APP_URL` ni qo'ying hamda `market.html` dagi `API_BASE` manzilini almashtiring.
+2. Manzil standart `reboss-market.vercel.app`. Boshqa bo'lsa, `PUBLIC_URL` va `WEB_APP_URL` ni qo'ying hamda `market.html` dagi `API_BASE` manzilini almashtiring.
 3. @BotFather'da **yangi bot** oching.
 4. Environment Variables:
    - `BOT_TOKEN`: yangi botning tokeni

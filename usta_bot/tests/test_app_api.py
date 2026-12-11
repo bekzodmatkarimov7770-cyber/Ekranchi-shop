@@ -129,3 +129,31 @@ def test_bad_location_is_ignored(api, client):
     for bad in ([999, 60], ["x", "y"], [41.5], "41.5,60.6", {"lat": 1}):
         r = client.post("/api/index?app=order", headers={"X-App-Token": tok}, json={"i": [[int(pid), 1]], "g": bad})
         assert r.status_code == 200 and r.get_json()["order"]["geo"] is None, bad
+
+
+def _init_data(api, user_id=4242, age=0, tamper=False):
+    import hashlib, hmac, json, time
+    from urllib.parse import urlencode
+    fields = {"auth_date": str(int(time.time()) - age), "query_id": "AAE",
+              "user": json.dumps({"id": user_id, "first_name": "Usta", "username": "usta1"})}
+    check = "\n".join(f"{k}={v}" for k, v in sorted(fields.items()))
+    secret = hmac.new(b"WebAppData", api.BOT_TOKEN.encode(), hashlib.sha256).digest()
+    fields["hash"] = hmac.new(secret, check.encode(), hashlib.sha256).hexdigest()
+    if tamper:
+        fields["user"] = fields["user"].replace(str(user_id), "1")
+    return urlencode(fields)
+
+
+def test_telegram_mini_app_login(api, client):
+    api.store_set("users", 4242, {"phone": "+998900000000", "shop": "Usta Servis"})
+    api.debt_add(4242, 50000, "test")
+    r = client.post("/api/index?app=tg_login", json={"init": _init_data(api)})
+    assert r.status_code == 200
+    d = r.get_json()
+    assert api.check_app_token(d["token"]) == "4242"
+    assert d["user"]["shop"] == "Usta Servis" and d["user"]["debt"] == 50000
+
+
+def test_telegram_login_rejects_bad_signature(api, client):
+    for init in (_init_data(api, tamper=True), _init_data(api, age=8 * 86400), "", "hash=abc"):
+        assert client.post("/api/index?app=tg_login", json={"init": init}).status_code == 401

@@ -63,7 +63,7 @@ def test_webhook_setup_needs_key(client):
 
 
 def test_shop_button_points_to_vercel(api):
-    assert api.WEB_APP_URL.startswith("https://ekranchi-usta.vercel.app/market.html")
+    assert api.WEB_APP_URL.startswith("https://reboss-market.vercel.app/market.html")
 
 
 def test_contact_does_not_ask_wholesale_role(api):
@@ -150,13 +150,14 @@ def test_profile_link_rejected_falls_back_to_relay(api, monkeypatch):
     assert calls[0].url == "tg://user?id=777" and calls[1].callback_data == "ask_admin"
 
 
-def test_start_removes_shop_menu_button(api, monkeypatch):
+def test_start_sets_shop_menu_button(api, monkeypatch):
     import types as t
     monkeypatch.setattr(api, "_menu_ok", False)
     m = t.SimpleNamespace(chat=t.SimpleNamespace(id=42), text="/start", from_user=t.SimpleNamespace(id=42, first_name="Ali"))
     api.handle_start(m)
     mb = api.bot.set_chat_menu_button.call_args.kwargs["menu_button"]
-    assert mb.type == "default" and not hasattr(mb, "web_app")   # chapdagi "Do'kon" tugmasi yo'q
+    # chapdagi "Do'kon" tugmasi do'konni ochadi: u yerdan buyurtma API orqali (Telegram initData bilan) ketadi
+    assert mb.type == "web_app" and mb.web_app.url == api.WEB_APP_URL
     api.handle_start(m)
     assert api.bot.set_chat_menu_button.call_count == 1   # bir nusxada bir marta
 

@@ -1,4 +1,4 @@
-"""Ekranchi Usta: telefon ustalari uchun ehtiyot qism boti (Vercel serverless, Flask).
+"""Reboss Market: telefon ustalari uchun ehtiyot qism boti (Vercel serverless, Flask).
 
 Displey_Uzz asosida. Ustalar uchun: usta narxi 1 donadan, chatda model qidirish va savat,
 buyurtmalar tarixi, takroriy buyurtma, nasiya (qarz) hisobi.
@@ -20,14 +20,14 @@ Webhookni ulash: https://<sayt>/api/index?ulash=1&key=<WEBHOOK_SECRET>
 """
 from flask import Flask, request, jsonify
 import telebot
-from telebot.types import ReplyKeyboardMarkup, ReplyKeyboardRemove, KeyboardButton, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton, MenuButtonDefault
+from telebot.types import ReplyKeyboardMarkup, ReplyKeyboardRemove, KeyboardButton, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton, MenuButtonDefault, MenuButtonWebApp
 from html import escape
 import json, os, io, csv, hmac, hashlib, time, logging, re, secrets, types, requests
 
 logging.basicConfig(level=logging.INFO)
-log = logging.getLogger("usta_bot")
+log = logging.getLogger("reboss_market")
 
-PUBLIC_URL_DEFAULT = "https://ekranchi-usta.vercel.app"
+PUBLIC_URL_DEFAULT = "https://reboss-market.vercel.app"
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 ADMIN_IDS = [int(x) for x in re.findall(r"-?\d+", os.environ.get("ADMIN_ID", "") or "") if int(x) != 0]
 ADMIN_ID = ADMIN_IDS[0] if ADMIN_IDS else 0   # asosiy admin
@@ -37,13 +37,13 @@ CONTACT_ADMIN_ID = int(re.sub(r"[^0-9-]", "", os.environ.get("CONTACT_ADMIN_ID",
 def contact_admins():
     return [CONTACT_ADMIN_ID] if CONTACT_ADMIN_ID else ADMIN_IDS
 WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "")
-WEB_APP_URL = os.environ.get("WEB_APP_URL", PUBLIC_URL_DEFAULT + "/market.html?v=us_v1")
+WEB_APP_URL = os.environ.get("WEB_APP_URL", PUBLIC_URL_DEFAULT + "/market.html?v=rb_v1")
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "").lstrip("@").strip()
 PAYMENT_TEXT = "💬 To'lovni admin siz bilan o'zi kelishadi. Savol bo'lsa, pastdagi tugma orqali yozing."
 
 PUBLIC_URL = os.environ.get("PUBLIC_URL", PUBLIC_URL_DEFAULT).rstrip("/")
 
-SHOP_NAME = "Ekranchi Usta"
+SHOP_NAME = "Reboss Market"
 PRICE_MODE = "Usta"         # usta narxi: 1 donadan ham bir xil
 MAX_QTY_PER_ITEM = 9999
 ALLOWED_DELIVERY = {"BTS", "Taksi", "Olib ketish"}
@@ -84,7 +84,7 @@ WARRANTY_TEXT = (
 )
 
 # ===================== B USLUB: chek ko'rinishidagi xabarlar =====================
-BRAND_HEAD = "🛠 <b>EKRANCHI USTA</b>\nUstalar uchun ehtiyot qismlar · usta narxi"
+BRAND_HEAD = "⚡️ <b>REBOSS MARKET</b>\nUstalar uchun ehtiyot qismlar · usta narxi"
 SEP = "<code>" + "-" * 30 + "</code>"
 RW = 30   # chek kengligi (belgi)
 
@@ -659,7 +659,8 @@ def ensure_menu_button(force=False):
     if _menu_ok and not force:
         return True
     try:
-        _menu_ok = bool(bot.set_chat_menu_button(menu_button=MenuButtonDefault()))
+        _menu_ok = bool(bot.set_chat_menu_button(
+            menu_button=MenuButtonWebApp(text="Do'kon", web_app=WebAppInfo(url=WEB_APP_URL))))
     except Exception:
         log.exception("set_chat_menu_button")
     return _menu_ok
@@ -1982,7 +1983,7 @@ def ask_app_login(m, code):
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(InlineKeyboardButton("✅ Ha, ilovaga kiraman", callback_data=f"applogin:{code}"))
     bot.send_message(m.chat.id,
-        "📱 <b>Ekranchi Usta ilovasiga kirish</b>\n\n"
+        "📱 <b>Reboss Market ilovasiga kirish</b>\n\n"
         "Ilovada kirish tugmasini <b>o'zingiz</b> bosgan bo'lsangiz, pastdagi tugma bilan tasdiqlang.\n\n"
         "⚠️ Bu havolani sizga boshqa birov yuborgan bo'lsa, <b>bosmang</b>: u sizning nomingizdan buyurtma bera oladi.",
         reply_markup=kb, parse_mode="HTML")
@@ -2002,14 +2003,40 @@ def handle_app_login(c):
     user.update({"name": c.from_user.first_name, "username": c.from_user.username})
     store_set("users", c.from_user.id, user)
     bot.answer_callback_query(c.id, "Tasdiqlandi")
-    bot.send_message(c.message.chat.id, "✅ Tasdiqlandi. Endi <b>Ekranchi Usta</b> ilovasiga qayting.", parse_mode="HTML")
+    bot.send_message(c.message.chat.id, "✅ Tasdiqlandi. Endi <b>Reboss Market</b> ilovasiga qayting.", parse_mode="HTML")
     if not user.get("phone"):
         bot.send_message(c.message.chat.id, "📞 Buyurtmalaringiz bo'yicha bog'lanishimiz uchun telefon raqamingizni yuboring 👇",
                          reply_markup=contact_kb())
 
 def _app_user(cid):
     u = get_user(cid)
-    return {"name": u.get("name") or "", "phone": u.get("phone") or "", "role": u.get("role") or ""}
+    return {"name": u.get("name") or "", "phone": u.get("phone") or "", "role": u.get("role") or "",
+            "shop": u.get("shop") or "", "debt": debt_balance(cid)}
+
+TG_INIT_MAX_AGE = 7 * 86400
+
+def check_tg_init(init_data):
+    """Telegram Mini App initData imzosini tekshiradi (core.telegram.org/bots/webapps). To'g'ri bo'lsa foydalanuvchi dict."""
+    from urllib.parse import parse_qsl
+    try:
+        pairs = dict(parse_qsl(str(init_data or ""), keep_blank_values=True, strict_parsing=True))
+    except ValueError:
+        return None
+    got = pairs.pop("hash", "")
+    if not got or not BOT_TOKEN:
+        return None
+    check = "\n".join(f"{k}={v}" for k, v in sorted(pairs.items()))
+    secret = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
+    good = hmac.new(secret, check.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(good, got):
+        return None
+    try:
+        if time.time() - int(pairs.get("auth_date", 0)) > TG_INIT_MAX_AGE:
+            return None
+        u = json.loads(pairs.get("user") or "{}")
+        return u if isinstance(u, dict) and int(u.get("id", 0)) > 0 else None
+    except (TypeError, ValueError):
+        return None
 
 def _app_order(o):
     enrich_items(o)
@@ -2038,6 +2065,17 @@ def app_api():
         code, poll = secrets.token_urlsafe(9), secrets.token_urlsafe(24)
         store_set("applogin", code, {"t": now_ms(), "poll": _sha(poll), "cid": None})
         return jsonify({"code": code, "poll": poll, "url": f"https://t.me/{name}?start=app_{code}", "expires": APP_LOGIN_TTL})
+    if action == "tg_login" and request.method == "POST":
+        body = request.get_json(silent=True) or {}
+        tu = check_tg_init(body.get("init"))
+        if not tu:
+            return jsonify({"error": "Telegram orqali kirib bo'lmadi. Do'konni botdan qayta oching."}), 401
+        cid = str(int(tu["id"]))
+        u = get_user(cid)
+        if not u.get("name") or u.get("username") != tu.get("username"):
+            u.update({"name": u.get("name") or tu.get("first_name") or "", "username": tu.get("username")})
+            store_set("users", cid, u)
+        return jsonify({"token": make_app_token(cid), "user": _app_user(cid)})
     if action == "login_check" and request.method == "POST":
         body = request.get_json(silent=True) or {}
         code = str(body.get("code", ""))
@@ -2085,7 +2123,7 @@ def webhook(path):
     if request.method == 'GET':
         if "ulash" in request.args or path.rstrip("/").endswith("ulash"):
             return do_ulash()
-        return "✅ Ekranchi Usta bot ishlayapti.", 200
+        return "✅ Reboss Market bot ishlayapti.", 200
     token = request.headers.get('X-Telegram-Bot-Api-Secret-Token', '')
     if not WEBHOOK_SECRET or not hmac.compare_digest(token, WEBHOOK_SECRET):
         return "Forbidden", 403
