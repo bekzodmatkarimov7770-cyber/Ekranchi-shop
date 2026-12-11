@@ -1389,8 +1389,8 @@ function startShop() {
   });
   groups.forEach(g => { g.kind = g.vars.some(v => typeClass(v.type, v.brand) === 'batt') ? 'batt' : 'lcd'; });
   groups.forEach(g => g.vars.sort((a, b) => TYPE_ORDER.indexOf(typeClass(a.type, a.brand)) - TYPE_ORDER.indexOf(typeClass(b.type, b.brand)) || a.retail - b.retail));
-  // tartib: brend, keyin bo'lim (HD+ → OLED → Change Glass → Batareya), keyin model nomi A dan Z gacha (A02, A03, A03S…)
-  const SEC_RANK = { hd: 0, incell: 0, tft: 0, hdp: 0, oled: 1, fog: 1, origi: 2, orig: 2, orignf: 2, yech: 2, servis: 2, batt: 3 };
+  // tartib: brend, keyin bo'lim (HD+ → OLED/Yechma → Change Glass → Batareya), keyin model nomi A dan Z gacha (A02, A03, A03S…)
+  const SEC_RANK = { hd: 0, incell: 0, tft: 0, hdp: 0, oled: 1, fog: 1, yech: 1, origi: 2, orig: 2, orignf: 2, servis: 2, batt: 3 };
   const BRAND_ORDER = [...new Set(products.map(p => p.brand))];
   const natCmp = (a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
   groups.forEach(g => { g.sec = Math.min(...g.vars.map(v => SEC_RANK[typeClass(v.type, v.brand)] ?? 2)); g.sortName = g.vars[0]._pm.main.replace(/\+/g, ' 0+');
@@ -1651,7 +1651,7 @@ function startShop() {
 
   /* ---- bo'limlar: Hammasi / HD+ / Change Glass / Ramkasiz / Batareya ---- */
   const catChips = $('catChips');
-  const CATS = [['lcd', 'all', 'Hammasi'], ['lcd', 'hdp', 'In-Cell HD+'], ['lcd', 'oled', 'OLED'], ['lcd', 'orig', 'Change Glass'], ['lcd', 'orignf', 'Ramkasiz']]
+  const CATS = [['lcd', 'all', 'Hammasi'], ['lcd', 'hdp', 'In-Cell HD+'], ['lcd', 'oled', 'OLED'], ['lcd', 'yech', 'Yechma'], ['lcd', 'orig', 'Change Glass'], ['lcd', 'orignf', 'Ramkasiz']]
     .filter(([k, t]) => t === 'all' || groups.some(g => g.kind === k && (t === 'all' || g.recs.some(r => TYPE_LABEL[r.tc] === TYPE_LABEL[t]))));
   function pickCat(k, t) {
     kind = k; qtype = t; catChips.hidden = k === 'batt';
