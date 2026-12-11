@@ -500,7 +500,9 @@
     .app body[data-view="catalog"][data-cat="brands"] #chips, .app body[data-view="catalog"][data-cat="brands"] #catChips,
     .app body[data-view="catalog"][data-cat="brands"] #list, .app body[data-view="catalog"][data-cat="brands"] #resultMeta { display: none !important; }
     /* ilovada eski LCD/Batareya segmenti va sifat chiplari o'rniga bitta bo'lim qatori */
-    .app #kindSeg, .app #typeChips { display: none !important; }
+    .app #typeChips { display: none !important; }
+    .app .kind-seg { background: #E8EAEC; margin: 2px 0 8px; }
+    .app .kind-seg button i { font-style: normal; font-weight: 500; font-size: 12px; opacity: .7; }
     .chips.cats { display: none; }
     .app .chips.cats { display: flex; padding: 2px 0 4px; }
     .app .chips.cats .chip { flex: none; }
@@ -937,12 +939,12 @@
   </div>
 
   <div class="filters" id="filters" data-views="home catalog">
-    <div class="chips cats" id="catChips" role="toolbar" aria-label="Boʻlimlar"></div>
-    <div class="chips brands" id="chips" role="toolbar" aria-label="Brendlar"></div>
     <div class="kind-seg" id="kindSeg" role="tablist" aria-label="Kategoriya">
       <button type="button" data-kind="lcd" aria-pressed="true">📱 Ekranlar <i id="kindLcd"></i></button>
       <button type="button" data-kind="batt" aria-pressed="false">🔋 Batareyalar <i id="kindBatt"></i></button>
     </div>
+    <div class="chips cats" id="catChips" role="toolbar" aria-label="Boʻlimlar"></div>
+    <div class="chips brands" id="chips" role="toolbar" aria-label="Brendlar"></div>
     <div class="chips types" id="typeChips" role="toolbar" aria-label="Sifat turi"></div>
   </div>
 
@@ -1626,15 +1628,15 @@ function startShop() {
   }
   $('kindSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-kind]'); if (!b || b.dataset.kind === kind) return;
-    haptic(); kind = b.dataset.kind; syncKind(); applyFilter();
+    haptic(); if (APP) { pickCat(b.dataset.kind, 'all'); return; } kind = b.dataset.kind; syncKind(); applyFilter();
   });
 
   /* ---- bo'limlar: Hammasi / HD+ / Change Glass / Ramkasiz / Batareya ---- */
   const catChips = $('catChips');
-  const CATS = [['all', 'all', 'Hammasi'], ['lcd', 'hdp', 'HD+'], ['lcd', 'orig', 'Change Glass'], ['lcd', 'orignf', 'Ramkasiz'], ['batt', 'all', 'Batareya']]
-    .filter(([k, t]) => k === 'all' || groups.some(g => g.kind === k && (t === 'all' || g.recs.some(r => TYPE_LABEL[r.tc] === TYPE_LABEL[t]))));
+  const CATS = [['lcd', 'all', 'Hammasi'], ['lcd', 'hdp', 'HD+'], ['lcd', 'orig', 'Change Glass'], ['lcd', 'orignf', 'Ramkasiz']]
+    .filter(([k, t]) => t === 'all' || groups.some(g => g.kind === k && (t === 'all' || g.recs.some(r => TYPE_LABEL[r.tc] === TYPE_LABEL[t]))));
   function pickCat(k, t) {
-    kind = k; qtype = t;
+    kind = k; qtype = t; catChips.hidden = k === 'batt';
     [...catChips.children].forEach(c => c.setAttribute('aria-pressed', String(c.dataset.k === k && c.dataset.t === t)));
     typeChips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.t === t)));
     syncKind(); applyFilter();
@@ -1645,7 +1647,7 @@ function startShop() {
     el.onclick = () => { haptic(); pickCat(k, t); };
     catChips.appendChild(el);
   });
-  if (APP) pickCat('all', 'all');
+  if (APP) pickCat('lcd', 'all');
 
   /* ---- filtr ---- */
   function applyFilter() {
@@ -2163,7 +2165,7 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       row('Sifat', [TYPE_LABEL[r.tc], typeNote(r.tc)].filter(Boolean).join(' · '));
       const alts = [...new Set(g.vars.flatMap(v => [v._pm.main, ...v._pm.alts]))];
       if (alts.length > 1) row('Mos keladi', alts.join(', '));
-      row('Kafolat', r.tc === 'batt' ? 'oʻrnatishdan oldin tekshiring: brak boʻlsa almashtiramiz' : 'sensoriga 1 oy');
+      row('Kafolat', r.tc === 'batt' ? '1 oy' : 'sensoriga 1 oy');
       const foot = $('pdFoot'), q = cart[id] || 0;
       if (r.out) {
         const on = id in watch;
