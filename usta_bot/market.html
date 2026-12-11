@@ -2150,7 +2150,7 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       row('Sifat', [TYPE_LABEL[r.tc], typeNote(r.tc)].filter(Boolean).join(' · '));
       const alts = [...new Set(g.vars.flatMap(v => [v._pm.main, ...v._pm.alts]))];
       if (alts.length > 1) row('Mos keladi', alts.join(', '));
-      row('Kafolat', 'sensoriga 1 oy');
+      row('Kafolat', r.tc === 'batt' ? 'oʻrnatishdan oldin tekshiring: brak boʻlsa almashtiramiz' : 'sensoriga 1 oy');
       const foot = $('pdFoot'), q = cart[id] || 0;
       if (r.out) {
         const on = id in watch;

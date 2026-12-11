@@ -61,6 +61,10 @@
 
     /* ---------- Tablar ---------- */
     .tabs { position: sticky; top: 0; z-index: 20; background: rgba(243,245,242,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
+    .kseg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #E4E8E2; padding: 4px; border-radius: 12px; margin-bottom: 10px; }
+    .kseg button { border: 0; background: none; height: 40px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--muted); }
+    .kseg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .kseg i { font-style: normal; font-weight: 500; font-size: 12px; margin-left: 6px; opacity: .7; }
     .tabs .wrap { display: flex; gap: 4px; padding: 8px 12px; }
     .tab { flex: 1; border: 0; background: transparent; height: 40px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--muted); }
     .tab[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--hair), 0 4px 12px -8px rgba(0,0,0,.25); }
@@ -256,6 +260,10 @@
 
 
       <section id="productsView" hidden>
+        <div class="kseg" id="pKinds" role="tablist" aria-label="Tovar turi">
+          <button type="button" data-pk="lcd" aria-pressed="true">📱 Ekranlar<i id="pkLcd"></i></button>
+          <button type="button" data-pk="batt" aria-pressed="false">🔋 Batareyalar<i id="pkBatt"></i></button>
+        </div>
         <div class="tools">
           <label class="search"><input id="pq" type="search" placeholder="Model nomi yoki ID" aria-label="Tovar qidirish"></label>
           <div class="chips" id="pFilter">
@@ -593,7 +601,7 @@
 
 
   /* ===================== TOVARLAR: narx va qoldiq ===================== */
-  let catalog = null, edits = new Map(), pf = 'all', pBrand = 'Hammasi', pq = '', pLimit = 60;
+  let catalog = null, edits = new Map(), pf = 'all', pKind = 'lcd', pBrand = 'Hammasi', pq = '', pLimit = 60;
   const LOW = 5;
   const val = (p, k) => (edits.has(p.id) && k in edits.get(p.id)) ? edits.get(p.id)[k] : p[k];
   async function loadCatalog() {
@@ -607,6 +615,7 @@
     const low = catalog.filter(p => p.active !== false && +val(p, 'stock') > 0 && +val(p, 'stock') <= LOW).length;
     $('tProd').textContent = out || ''; $('tProd').style.color = out ? 'var(--danger)' : '';
     $('pfAll').textContent = catalog.length; $('pfLow').textContent = low; $('pfOut').textContent = out;
+    $('pkLcd').textContent = catalog.filter(p => kindOf(p) === 'lcd').length; $('pkBatt').textContent = catalog.filter(p => kindOf(p) === 'batt').length;
     $('pfHid').textContent = catalog.filter(p => val(p, 'active') === false).length; $('pfDirty').textContent = edits.size || '';
   }
   function renderBrands() {
@@ -615,6 +624,8 @@
     $('brandList').innerHTML = brands.map(b => `<option value="${esc(b)}">`).join('');
     $('typeList').innerHTML = [...new Set(catalog.map(p => p.type))].map(t => `<option value="${esc(t)}">`).join('');
   }
+  // batareyalar ekranlardan alohida ko'rsatiladi
+  const kindOf = (p) => /batar|battery|akkum/i.test(val(p, 'type') + ' ' + p.type) ? 'batt' : 'lcd';
   function filteredProducts() {
     const q = pq.trim().toLowerCase().replace(/[\s/]+/g, '');
     return catalog.filter(p => {
@@ -624,6 +635,7 @@
       if (pf === 'hidden' && !hid) return false;
       if (pf === 'dirty' && !edits.has(p.id)) return false;
       if (pBrand !== 'Hammasi' && p.brand !== pBrand) return false;
+      if (kindOf(p) !== pKind) return false;
       return !q || (p.id + ' ' + val(p, 'name')).toLowerCase().replace(/[\s/]+/g, '').includes(q);
     });
   }
@@ -689,6 +701,8 @@
   $('pq').addEventListener('input', e => { pq = e.target.value; pLimit = 60; renderProducts(); });
   $('pFilter').addEventListener('click', e => { const b = e.target.closest('[data-pf]'); if (!b) return; pf = b.dataset.pf; pLimit = 60;
     $('pFilter').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderProducts(); });
+  $('pKinds').addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (!b) return; pKind = b.dataset.pk; pLimit = 60;
+    $('pKinds').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderProducts(); });
   $('pBrands').addEventListener('click', e => { const b = e.target.closest('[data-pb]'); if (!b) return; pBrand = b.dataset.pb; pLimit = 60;
     $('pBrands').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderProducts(); });
   $('pMore').onclick = () => { pLimit += 100; renderProducts(); };
