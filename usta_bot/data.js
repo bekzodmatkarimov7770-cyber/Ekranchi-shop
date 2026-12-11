@@ -4,8 +4,8 @@
 const bannersData = [
   {
     badge: "OMBORDA BOR",
-    title: "Barcha turdagi displeylar omborda!",
-    desc: "Samsung, iPhone, Redmi, Tecno, Infinix, Oppo, Vivo, Honor, Huawei va Xiaomi ekranlari.",
+    title: "Change glass va batareyalar omborda!",
+    desc: "Samsung va iPhone uchun original change glass hamda iPhone batareyalari.",
     img: "img/partiya.svg",
     bg: "linear-gradient(135deg, #083A8A 0%, #1E6FE0 100%)"
   },

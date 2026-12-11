@@ -60,24 +60,24 @@ def test_contact_keeps_workshop(api):
 
 # ---- qidiruv ----
 def test_search_finds_models_with_and_without_spaces(api):
-    names = [p["name"] for p in api.search_catalog("a10")]
-    assert any(n.startswith("A10 2019") for n in names)
-    assert any(p["name"] == "NOTE8 PRO" for p in api.search_catalog("note 8"))
-    assert any(p["name"] == "NOTE 8" for p in api.search_catalog("redmi note8"))
+    names = [p["name"] for p in api.search_catalog("s21 fe")]
+    assert any(n.startswith("S21 FE") for n in names)
+    assert any(p["name"] == "NOTE20 ULTRA" for p in api.search_catalog("note20 ultra"))
+    assert any(p["name"] == "NOTE20 ULTRA" for p in api.search_catalog("samsung note20ultra"))
     assert api.search_catalog("a") == []
 
 
 def test_search_puts_in_stock_first(api):
-    pid = api.search_catalog("a10")[0]["id"]
+    pid = api.search_catalog("s21")[0]["id"]
     api.store_set("stock", pid, 0)
-    res = api.search_catalog("a10")
+    res = api.search_catalog("s21")
     assert res[0]["id"] != pid and res[-1]["stock"] == 0 or all(p["stock"] == 0 for p in res)
 
 
 def test_text_is_searched_and_unknown_goes_to_admin(api):
     register(api)
-    api.handle_usta_text(text_msg("A10"))
-    assert "A10" in sent_texts(api) and "ca:" in sent_texts(api)
+    api.handle_usta_text(text_msg("S21"))
+    assert "S21" in sent_texts(api) and "ca:" in sent_texts(api)
     api.bot.copy_message.assert_not_called()
     api.handle_usta_text(text_msg("salom, akkumulyator bormi qwerty"))
     api.bot.copy_message.assert_called()   # savol adminga ketdi

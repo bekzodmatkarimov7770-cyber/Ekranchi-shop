@@ -31,6 +31,9 @@ def api(api_module, tmp_path, monkeypatch):
     monkeypatch.setattr(api_module, "_TMP", {k: str(tmp_path / f"{k}.json") for k in api_module._TMP})
     monkeypatch.setattr(api_module, "_catalog_version_ok", False)
     monkeypatch.setattr(api_module, "bot", MagicMock())
+    # Haqiqiy katalogda qoldiq kichik bo'lishi mumkin: testlarda katta buyurtmalar uchun qoldiq ko'paytiriladi
+    monkeypatch.setattr(api_module, "SEED_CATALOG", [{**p, "stock": max(int(p.get("stock") or 0), 100)}
+                                                     for p in api_module.SEED_CATALOG])
     return api_module
 
 

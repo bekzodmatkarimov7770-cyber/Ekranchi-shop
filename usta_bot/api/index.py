@@ -56,7 +56,7 @@ REDIS_PREFIX = os.environ.get("REDIS_PREFIX", "us:")
 # Boshlang'ich katalog: baza bo'sh bo'lsa yoki CATALOG_VERSION o'zgarsa yoziladi. Keyin narx va qoldiq admin paneldan boshqariladi.
 # Manba: PRICE 21.10.2026; qoldig'i 0 bo'lganlar yo'q.
 # ID lar 1001 dan boshlanadi, eski buyurtmalardagi ID lar (1-456) yangi mahsulotlarga tushib qolmasin.
-CATALOG_VERSION = "2026-10-21"
+CATALOG_VERSION = "2026-12-11"
 # Faqat narxlar yangilanganda: qoldiq, yashirilgan mahsulotlar va nomlar bazada qoladi, dona narx SEED_CATALOG dan olinadi.
 PRICE_VERSION = "2026-10-26b"
 def _load_seed():
@@ -77,7 +77,7 @@ SEED_CATALOG = _load_seed()
 
 
 WARRANTY_TEXT = (
-    "🛠 <b>O'rnatishdan oldin</b> displeyni usta tekshiradi. Brak bo'lsa, <b>rasm yoki video</b> olib yuborasiz: "
+    "🛠 <b>O'rnatishdan oldin</b> qismni usta tekshiradi. Brak bo'lsa, <b>rasm yoki video</b> olib yuborasiz: "
     "yangisiga almashtiramiz yoki pulni qaytaramiz.\n"
     "🛡 <b>O'rnatilgandan keyin 1 oy kafolat faqat sensoriga</b> beriladi. Muammo bo'lsa, <b>video</b> bo'lishi shart, "
     "aks holda qaytarib olinmaydi."
@@ -675,7 +675,7 @@ def main_kb():
     m.row(KeyboardButton(BTN_DEBT), KeyboardButton(BTN_ASK))
     return m
 
-SEARCH_HINT = "🔎 Model nomini yozing, masalan <b>A10</b> yoki <b>Redmi Note 8</b>: narxi va qoldig'ini darhol ko'rsataman."
+SEARCH_HINT = "🔎 Model nomini yozing, masalan <b>S21</b> yoki <b>iPhone 13</b>: narxi va qoldig'ini darhol ko'rsataman."
 SHOP_ASK = ("🏪 <b>Ustaxonangiz nomi va manzilini</b> bitta xabarda yozing.\n"
             "Masalan: <i>Mobil Servis, Urganch, Dehqon bozori</i>\n\n"
             "Buyurtmalar shu manzilga yuboriladi.")
@@ -717,7 +717,7 @@ def handle_start(m):
         bot.send_message(m.chat.id, txt, reply_markup=main_kb(), parse_mode="HTML")
     else:
         txt = (f"{BRAND_HEAD}\n\nSalom, <b>{name}</b>! Bu bot telefon <b>ustalari</b> uchun:\n"
-               f"displey va ehtiyot qismlar usta narxida, 1 donadan ham.\n\nRo'yxatdan o'tish uchun\n"
+               f"original change glass va batareyalar usta narxida, 1 donadan ham.\n\nRo'yxatdan o'tish uchun\n"
                f"<b>«📱 Telefon raqamimni yuborish»</b> tugmasini bosing 👇")
         bot.send_message(m.chat.id, txt, reply_markup=contact_kb(), parse_mode="HTML")
 
