@@ -894,6 +894,11 @@
     .type-tag.batt { background: var(--lime-soft); color: var(--lime-deep); }
     .app .row.grp > .glyph { background: linear-gradient(160deg, #FFFFFF, #ECEEF0); }
     .app .row.grp > .thumb { background: #fff; }
+    /* chegirma belgisi: rasmning pastki o'ng burchagi */
+    .app .row.grp > .glyph, .pd-art { position: relative; }
+    .sale-badge { position: absolute; right: 8px; bottom: 8px; z-index: 3; background: var(--lime); color: var(--night); font: 800 11px/1 var(--body);
+      letter-spacing: .04em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; box-shadow: 0 4px 10px -4px rgba(23,25,27,.45); pointer-events: none; }
+    .pd-art .sale-badge { right: 12px; bottom: 12px; font-size: 13px; padding: 8px 12px; }
   </style>
 </head>
 <body>
@@ -1365,7 +1370,7 @@ function startShop() {
 
   // Sifat: kod oxiri G (ARG, AHG, AVG, ASI, ACT) = HD, J (ARJ, ASJ, AHJ, AVJ, ACJ) = HD+; iPhone AII = Incell
   const typeClass = (t, b) => /batt|batar/i.test(t) ? 'batt' : /\bfog\b/i.test(t) ? 'fog' : /yechma/i.test(t) ? 'yech' : /change\s*glass|original/i.test(t) && /iphone/i.test(b || '') ? 'origi' : /no\s*frame/i.test(t) ? 'orignf' : /change\s*glass|original/i.test(t) ? 'orig' : /oled/i.test(t) ? 'oled' : /servis/i.test(t) ? 'servis' : /tft/i.test(t) ? 'tft' : /premium|hd\+/i.test(t) ? 'hdp' : /iphone/i.test(b || '') ? 'incell' : 'hd';
-  const TYPE_LABEL = { hd: 'Incell HD', hdp: 'HD+', incell: 'Incell', oled: 'OLED', tft: 'TFT', servis: 'Servis', orig: 'Change Glass', orignf: 'Change Glass ramkasiz', origi: 'Change Glass', batt: 'Batareya', fog: 'Original FOG', yech: 'Original Yechma' };
+  const TYPE_LABEL = { hd: 'Incell HD', hdp: 'In-Cell HD+', incell: 'Incell', oled: 'OLED', tft: 'TFT', servis: 'Servis', orig: 'Change Glass', orignf: 'Change Glass ramkasiz', origi: 'Change Glass', batt: 'Batareya', fog: 'Original FOG', yech: 'Original Yechma' };
   const TYPE_RES = { hd: '1280×720', hdp: '1600×720' };
   const TYPE_NOTE = { fog: '', batt: 'Batareya: original sigʻim, oshibka chiqmaydi', hd: 'Kundalik taʼmir uchun', hdp: 'Tiniqroq, originalga yaqin rang', incell: 'Arzon, kundalik taʼmir', oled: 'Eng yorqin, originalga eng yaqin', tft: 'Oddiy TFT ekran', servis: 'Servis qismi', orig: '', origi: '', orignf: '', yech: '' };
   const typeNote = (tc) => [TYPE_RES[tc], TYPE_NOTE[tc]].filter(Boolean).join(' · ');
@@ -1375,6 +1380,7 @@ function startShop() {
   const tokSet = (p) => new Set([p._pm.main, ...p._pm.alts].map(norm));
   const similar = (a, b) => { let n = 0; a.forEach(x => { if (b.has(x)) n++; }); return n / Math.max(1, Math.min(a.size, b.size)) >= 0.5; };
   const groups = [];
+  const SALE_BADGE = '<span class="sale-badge">Chegirma</span>';
   products.forEach(p => {
     const tc = typeClass(p.type, p.brand), k = [p.brand, norm(p._pm.main), tc === 'batt' ? 'batt' : ''].join('|'), ts = tokSet(p);
     const g = groups.find(g => g.k === k && similar(g.ts, ts));
@@ -1524,7 +1530,11 @@ function startShop() {
       </div>
       <div class="vars"></div>`;
     if (photo) { const im = el.querySelector('.thumb img'); im.src = photo; im.alt = p.brand + ' ' + p._pm.main;
-      im.onerror = () => { im.parentNode.outerHTML = glyphHTML(typeClass(p.type, p.brand), p.brand); }; }
+      im.onerror = () => { im.parentNode.outerHTML = glyphHTML(typeClass(p.type, p.brand), p.brand); addSale(); }; }
+    // In-Cell HD+ hammasi chegirmada: rasmning pastki o'ng burchagida belgi
+    const onSale = g.vars.some(v => typeClass(v.type, v.brand) === 'hdp');
+    const addSale = () => { const box = onSale && el.querySelector('.thumb, .glyph'); if (box && !box.querySelector('.sale-badge')) box.insertAdjacentHTML('beforeend', SALE_BADGE); };
+    addSale();
     const br = el.querySelector('.br'); br.innerHTML = brandMark(p.brand, LOGOS[p.brand] && LOGOS[p.brand][3] ? 9 : 12); br.setAttribute('role', 'img'); br.setAttribute('aria-label', p.brand);
     el.querySelector('.name').textContent = p._pm.main;
     const alts = [...new Set(g.vars.flatMap(v => v._pm.alts))].filter(a => a !== p._pm.main);
@@ -1641,7 +1651,7 @@ function startShop() {
 
   /* ---- bo'limlar: Hammasi / HD+ / Change Glass / Ramkasiz / Batareya ---- */
   const catChips = $('catChips');
-  const CATS = [['lcd', 'all', 'Hammasi'], ['lcd', 'hdp', 'HD+'], ['lcd', 'oled', 'OLED'], ['lcd', 'orig', 'Change Glass'], ['lcd', 'orignf', 'Ramkasiz']]
+  const CATS = [['lcd', 'all', 'Hammasi'], ['lcd', 'hdp', 'In-Cell HD+'], ['lcd', 'oled', 'OLED'], ['lcd', 'orig', 'Change Glass'], ['lcd', 'orignf', 'Ramkasiz']]
     .filter(([k, t]) => t === 'all' || groups.some(g => g.kind === k && (t === 'all' || g.recs.some(r => TYPE_LABEL[r.tc] === TYPE_LABEL[t]))));
   function pickCat(k, t) {
     kind = k; qtype = t; catChips.hidden = k === 'batt';
@@ -2162,8 +2172,10 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       const hasImg = v => /^https:\/\/\S+$/.test(v.img || '');
       const art = $('pdArt'), photo = hasImg(p) ? p.img : (g.vars.find(hasImg) || {}).img;
       art.innerHTML = ''; art.classList.toggle('photo', !!photo);
-      if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; im.src = photo; im.onerror = () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand); }; art.appendChild(im); }
+      const sale = () => { if (r.tc === 'hdp' && !art.querySelector('.sale-badge')) art.insertAdjacentHTML('beforeend', SALE_BADGE); };
+      if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; im.src = photo; im.onerror = () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand); sale(); }; art.appendChild(im); }
       else art.innerHTML = glyphHTML(r.tc, r.p.brand);
+      sale();
       $('pdVars').innerHTML = g.recs.map((x, i) => `<button type="button" data-var="${i}" class="${x.out ? 'out' : ''}" aria-pressed="${x === r}">${TYPE_LABEL[x.tc]}${x.p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''}</button>`).join('');
       $('pdRetail').textContent = fmt(p.retail);
       const info = $('pdInfo'); info.innerHTML = '';

@@ -1049,6 +1049,8 @@ def item_label(it, max_name=None):
     max_name berilsa faqat model nomi qisqartiriladi, sifat hech qachon kesilmaydi."""
     name = str(it.get('n') or '').strip().rstrip(' /')
     b, ty = str(it.get('b') or '').strip(), str(it.get('ty') or '').strip()
+    if ty == 'HD+':
+        ty = 'In-Cell HD+'
     lbl = f"{b} {name}".strip() if b and not name.lower().startswith(b.lower()) else name
     if max_name and len(lbl) > max_name:
         lbl = lbl[:max_name - 1].rstrip(' /') + "…"
