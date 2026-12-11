@@ -856,6 +856,9 @@
     /* rasm katakni to'liq egallaydi va kesilmaydi (grid ichida height:100% ishlamaydi, shuning uchun absolute) */
     .pd-art.photo { background: #fff; border: 1px solid var(--hair); display: block; position: relative; height: 300px; }
     .pd-art.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 12px; box-sizing: border-box; }
+    /* tovar rasmi: uzoq bosilganda manzil/saqlash menyusi chiqmaydi, bosish kartaning o'ziga o'tadi */
+    .thumb img, .pop-art img, .pd-art img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+      -webkit-user-drag: none; pointer-events: none; }
     .onb { background: var(--night); }
     .onb .go { background: var(--lime); color: var(--night); }
 
@@ -1586,6 +1589,7 @@ function startShop() {
     const d = e.target.closest('[data-d]');
     if (d) { haptic(); setQty(d.dataset.id, (cart[d.dataset.id] || 0) + Number(d.dataset.d)); }
   });
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest('.thumb, .pop-art, .pd-art')) e.preventDefault(); });
   document.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.set) setQty(e.target.dataset.set, e.target.value); });
   document.addEventListener('focusin', (e) => { if (e.target.dataset && e.target.dataset.set) e.target.select(); });
 
