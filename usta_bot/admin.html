@@ -339,7 +339,7 @@
 <script>
 (() => {
   const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#0B4FB3'); tg.setBackgroundColor('#F3F7FD'); } catch (e) {} }
+  if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#F4F5F6'); tg.setBackgroundColor('#F4F5F6'); if (tg.setBottomBarColor) tg.setBottomBarColor('#F4F5F6'); } catch (e) {} }
   const $ = (id) => document.getElementById(id);
   const API = '/api/index';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

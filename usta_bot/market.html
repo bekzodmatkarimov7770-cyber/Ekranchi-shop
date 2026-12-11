@@ -1199,7 +1199,7 @@ function startShop() {
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
     tg.ready(); tg.expand();
-    try { tg.setHeaderColor('#1565FF'); tg.setBackgroundColor('#F0F5FF'); } catch (e) {}
+    try { tg.setHeaderColor('#F4F5F6'); tg.setBackgroundColor('#F4F5F6'); if (tg.setBottomBarColor) tg.setBottomBarColor('#F4F5F6'); } catch (e) {}
   }
   const haptic = (t = 'light') => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
   const $ = (id) => document.getElementById(id);
