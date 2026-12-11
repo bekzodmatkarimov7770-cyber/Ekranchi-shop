@@ -1387,7 +1387,9 @@ function startShop() {
   const SEC_RANK = { hd: 0, incell: 0, tft: 0, hdp: 0, oled: 1, fog: 1, origi: 2, orig: 2, orignf: 2, yech: 2, servis: 2, batt: 3 };
   const BRAND_ORDER = [...new Set(products.map(p => p.brand))];
   const natCmp = (a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
-  groups.forEach(g => { g.sec = Math.min(...g.vars.map(v => SEC_RANK[typeClass(v.type, v.brand)] ?? 2)); g.sortName = g.vars[0]._pm.main.replace(/\+/g, ' 0+'); }); // S20, S20+, S20 FE, S20 Ultra
+  groups.forEach(g => { g.sec = Math.min(...g.vars.map(v => SEC_RANK[typeClass(v.type, v.brand)] ?? 2)); g.sortName = g.vars[0]._pm.main.replace(/\+/g, ' 0+');
+    // iPhone X seriyasi (X, XR, XS, XS Max) 11 dan oldin keladi
+    if (/iphone/i.test(g.brand) && /^X/i.test(g.sortName)) g.sortName = '10 ' + g.sortName.slice(1); }); // S20, S20+, S20 FE, S20 Ultra
   groups.sort((a, b) => BRAND_ORDER.indexOf(a.brand) - BRAND_ORDER.indexOf(b.brand) || a.sec - b.sec || natCmp(a.sortName, b.sortName));
 
   /* ---- saqlash: localStorage (shu qurilma) + Telegram CloudStorage (hamma qurilmada) ---- */
