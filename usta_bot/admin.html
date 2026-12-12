@@ -62,7 +62,7 @@
 
     /* ---------- Tablar ---------- */
     .tabs { position: sticky; top: 0; z-index: 20; background: rgba(243,245,242,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
-    .kseg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #ECEEF0; padding: 4px; border-radius: 12px; margin-bottom: 10px; }
+    .kseg { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; background: #ECEEF0; padding: 4px; border-radius: 12px; margin-bottom: 10px; }
     .kseg button { border: 0; background: none; height: 40px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--muted); }
     .kseg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
     .kseg i { font-style: normal; font-weight: 500; font-size: 12px; margin-left: 6px; opacity: .7; }
@@ -264,6 +264,7 @@
         <div class="kseg" id="pKinds" role="tablist" aria-label="Tovar turi">
           <button type="button" data-pk="lcd" aria-pressed="true">📱 Ekranlar<i id="pkLcd"></i></button>
           <button type="button" data-pk="batt" aria-pressed="false">🔋 Batareyalar<i id="pkBatt"></i></button>
+          <button type="button" data-pk="korp" aria-pressed="false">📦 Korpus<i id="pkKorp"></i></button>
         </div>
         <div class="tools">
           <label class="search"><input id="pq" type="search" placeholder="Model nomi yoki ID" aria-label="Tovar qidirish"></label>
@@ -616,7 +617,7 @@
     const low = catalog.filter(p => p.active !== false && +val(p, 'stock') > 0 && +val(p, 'stock') <= LOW).length;
     $('tProd').textContent = out || ''; $('tProd').style.color = out ? 'var(--danger)' : '';
     $('pfAll').textContent = catalog.length; $('pfLow').textContent = low; $('pfOut').textContent = out;
-    $('pkLcd').textContent = catalog.filter(p => kindOf(p) === 'lcd').length; $('pkBatt').textContent = catalog.filter(p => kindOf(p) === 'batt').length;
+    $('pkLcd').textContent = catalog.filter(p => kindOf(p) === 'lcd').length; $('pkBatt').textContent = catalog.filter(p => kindOf(p) === 'batt').length; $('pkKorp').textContent = catalog.filter(p => kindOf(p) === 'korp').length;
     $('pfHid').textContent = catalog.filter(p => val(p, 'active') === false).length; $('pfDirty').textContent = edits.size || '';
   }
   function renderBrands() {
@@ -626,7 +627,7 @@
     $('typeList').innerHTML = [...new Set(catalog.map(p => p.type))].map(t => `<option value="${esc(t)}">`).join('');
   }
   // batareyalar ekranlardan alohida ko'rsatiladi
-  const kindOf = (p) => /batar|battery|akkum/i.test(val(p, 'type') + ' ' + p.type) ? 'batt' : 'lcd';
+  const kindOf = (p) => { const t = val(p, 'type') + ' ' + p.type; return /korpus/i.test(t) ? 'korp' : /batar|battery|akkum/i.test(t) ? 'batt' : 'lcd'; };
   function filteredProducts() {
     const q = pq.trim().toLowerCase().replace(/[\s/]+/g, '');
     return catalog.filter(p => {
