@@ -216,3 +216,47 @@ def test_product_image_is_served_from_telegram(api, client):
     assert r.status_code == 200 and r.data == b"\xff\xd8rasm" and r.mimetype == "image/jpeg"
     assert "immutable" in r.headers["Cache-Control"]
     assert client.get("/api/index?img=../../etc").status_code == 400
+
+
+def test_product_image_retries_when_telegram_connection_drops(api, client, monkeypatch):
+    """Vercel -> api.telegram.org ulanishi ba'zan uziladi: rasm qayta urinib olinadi."""
+    import requests
+    from unittest.mock import MagicMock
+    monkeypatch.setattr(api.time, "sleep", lambda s: None)
+    api.bot.get_file.side_effect = [requests.exceptions.ConnectTimeout("timed out"),
+                                    MagicMock(file_path="photos/file_2.png")]
+    api.bot.download_file.side_effect = [requests.exceptions.ConnectionError("reset"), b"\x89PNGrasm"]
+    r = client.get("/api/index?img=AgACAgIAAxkBAAIBQ2bXtovar_rasmi_456")
+    assert r.status_code == 200 and r.data == b"\x89PNGrasm" and r.mimetype == "image/png"
+    assert api.bot.get_file.call_count == 2 and api.bot.download_file.call_count == 2
+
+
+def test_product_image_failure_is_temporary_and_not_cached(api, client, monkeypatch):
+    import requests
+    monkeypatch.setattr(api.time, "sleep", lambda s: None)
+    api.bot.get_file.side_effect = requests.exceptions.ConnectTimeout("timed out")
+    r = client.get("/api/index?img=AgACAgIAAxkBAAIBQ2bXtovar_rasmi_789&r=1")
+    assert r.status_code == 503 and r.headers["Cache-Control"] == "no-store"
+    assert api.bot.get_file.call_count == api.TG_TRIES
+
+
+def test_bot_token_is_hidden_in_error_logs(api, caplog):
+    import logging
+    with caplog.at_level(logging.ERROR, logger="reboss_market"):
+        try:
+            raise RuntimeError(f"https://api.telegram.org/bot{api.BOT_TOKEN}/getFile")
+        except RuntimeError:
+            api.log.exception("rasm olinmadi")
+    assert api.BOT_TOKEN not in caplog.text and "<BOT_TOKEN>" in caplog.text
+
+
+def test_photo_upload_retries_on_connection_reset(api, client, monkeypatch):
+    import requests
+    from unittest.mock import MagicMock
+    monkeypatch.setattr(api.time, "sleep", lambda s: None)
+    fid = "AgACAgIAAxkBAAIBQ2bXtovar_rasmi_321"
+    sent = MagicMock(); sent.photo = [MagicMock(file_id=fid)]; sent.message_id = 9
+    api.bot.send_photo.side_effect = [requests.exceptions.ConnectionError("reset"), sent]
+    r = client.post("/api/index?admin=img_upload", headers=auth(api), json={"data": PNG_1PX})
+    assert r.status_code == 200 and r.get_json()["url"].endswith(f"?img={fid}")
+    assert api.bot.send_photo.call_count == 2
