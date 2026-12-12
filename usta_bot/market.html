@@ -112,6 +112,8 @@
     .kind-seg button { border: 0; background: none; color: var(--muted); height: 38px; border-radius: 9px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .kind-seg button[aria-pressed="true"] { background: var(--mat); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
     .kind-seg button i { font-style: normal; font-size: 11.5px; font-weight: 600; opacity: .75; }
+    .kind-seg.three button { font-size: 13px; gap: 4px; white-space: nowrap; padding: 0 4px; min-width: 0; }
+    .kind-seg.three button i { font-size: 11px; }
     .search {
       display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px 0 14px;
       background: var(--card); border: 1.5px solid var(--hair); border-radius: var(--r-md);
@@ -947,6 +949,7 @@
     <div class="kind-seg" id="kindSeg" role="tablist" aria-label="Kategoriya">
       <button type="button" data-kind="lcd" aria-pressed="true">📱 Ekranlar <i id="kindLcd"></i></button>
       <button type="button" data-kind="batt" aria-pressed="false">🔋 Batareyalar <i id="kindBatt"></i></button>
+      <button type="button" data-kind="korp" aria-pressed="false">📦 Korpus <i id="kindKorp"></i></button>
     </div>
     <div class="chips cats" id="catChips" role="toolbar" aria-label="Boʻlimlar"></div>
     <div class="chips brands" id="chips" role="toolbar" aria-label="Brendlar"></div>
@@ -1337,11 +1340,12 @@ function startShop() {
     bright: { scr: ['#FFFFFF', '#CDEFA8'], txt: null },
     tft: { scr: ['#F4F5F6', '#D5D9DD'], txt: null, stripes: true },
   };
-  const artKind = (tc) => tc === 'batt' ? 'batt' : (tc === 'oled' || tc === 'fog') ? 'dark' : /^orig|yech|servis/.test(tc) ? 'orig' : tc === 'hdp' ? 'bright' : tc === 'tft' ? 'tft' : 'light';
+  const artKind = (tc) => tc === 'korp' ? 'korp' : tc === 'batt' ? 'batt' : (tc === 'oled' || tc === 'fog') ? 'dark' : /^orig|yech|servis/.test(tc) ? 'orig' : tc === 'hdp' ? 'bright' : tc === 'tft' ? 'tft' : 'light';
   let artSeq = 0;
   function phoneArt(brand, tc) {
     const k = artKind(tc), nm = String(brand || '').split(' ')[0], col = (LOGOS[brand] && LOGOS[brand][2]) || WORDMARK[brand] || '#17191B';
     const fs = nm.length > 7 ? 13 : nm.length > 5 ? 16 : 18, id = 'pa' + (++artSeq);
+    if (k === 'korp') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><rect x="4" y="2" width="88" height="146" rx="16" fill="#17191B"/><rect x="8" y="6" width="80" height="138" rx="13" fill="#3A3D41"/><rect x="14" y="12" width="36" height="36" rx="10" fill="#17191B"/><circle cx="24" cy="22" r="6" fill="#55595E"/><circle cx="40" cy="22" r="6" fill="#55595E"/><circle cx="24" cy="38" r="6" fill="#55595E"/><circle cx="40" cy="38" r="3" fill="#65D400"/><text x="48" y="100" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="#fff">${nm}</text></svg>`;
     if (k === 'batt') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><rect x="36" y="2" width="24" height="9" rx="3" fill="#17191B"/><rect x="14" y="9" width="68" height="139" rx="11" fill="#17191B"/><rect x="20" y="15" width="56" height="127" rx="7" fill="#fff"/><rect x="20" y="62" width="56" height="80" rx="7" fill="#65D400"/><text x="48" y="46" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${col}">${nm}</text><path d="M52 78l-14 24h10l-4 22 15-27H49z" fill="#fff"/></svg>`;
     const a = ART[k], tx = a.txt || col;
     return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.scr[0]}"/><stop offset="1" stop-color="${a.scr[1]}"/></linearGradient>${a.glow ? `<radialGradient id="${id}g" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#65D400" stop-opacity=".9"/><stop offset=".5" stop-color="#7B4DFF" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>` : ''}</defs>`
@@ -1379,12 +1383,12 @@ function startShop() {
   const byId = new Map(products.map(p => [String(p.id), p]));
 
   // Sifat: kod oxiri G (ARG, AHG, AVG, ASI, ACT) = HD, J (ARJ, ASJ, AHJ, AVJ, ACJ) = HD+; iPhone AII = Incell
-  const typeClass = (t, b) => /batt|batar/i.test(t) ? 'batt' : /\bfog\b/i.test(t) ? 'fog' : /yechma/i.test(t) ? 'yech' : /change\s*glass|original/i.test(t) && /iphone/i.test(b || '') ? 'origi' : /no\s*frame/i.test(t) ? 'orignf' : /change\s*glass|original/i.test(t) ? 'orig' : /oled/i.test(t) ? 'oled' : /servis/i.test(t) ? 'servis' : /tft/i.test(t) ? 'tft' : /premium|hd\+/i.test(t) ? 'hdp' : /iphone/i.test(b || '') ? 'incell' : 'hd';
-  const TYPE_LABEL = { hd: 'Incell HD', hdp: 'In-Cell HD+', incell: 'Incell', oled: 'OLED', tft: 'TFT', servis: 'Servis', orig: 'Change Glass', orignf: 'Change Glass ramkasiz', origi: 'Change Glass', batt: 'Batareya', fog: 'Original FOG', yech: 'Original Yechma' };
+  const typeClass = (t, b) => /korpus/i.test(t) ? 'korp' : /batt|batar/i.test(t) ? 'batt' : /\bfog\b/i.test(t) ? 'fog' : /yechma/i.test(t) ? 'yech' : /change\s*glass|original/i.test(t) && /iphone/i.test(b || '') ? 'origi' : /no\s*frame/i.test(t) ? 'orignf' : /change\s*glass|original/i.test(t) ? 'orig' : /oled/i.test(t) ? 'oled' : /servis/i.test(t) ? 'servis' : /tft/i.test(t) ? 'tft' : /premium|hd\+/i.test(t) ? 'hdp' : /iphone/i.test(b || '') ? 'incell' : 'hd';
+  const TYPE_LABEL = { hd: 'Incell HD', hdp: 'In-Cell HD+', incell: 'Incell', oled: 'OLED', tft: 'TFT', servis: 'Servis', orig: 'Change Glass', orignf: 'Change Glass ramkasiz', origi: 'Change Glass', batt: 'Batareya', korp: 'Korpus', fog: 'Original FOG', yech: 'Original Yechma' };
   const TYPE_RES = { hd: '1280×720', hdp: '1600×720' };
-  const TYPE_NOTE = { fog: '', batt: 'Batareya: original sigʻim, oshibka chiqmaydi', hd: 'Kundalik taʼmir uchun', hdp: 'Tiniqroq, originalga yaqin rang', incell: 'Arzon, kundalik taʼmir', oled: 'Eng yorqin, originalga eng yaqin', tft: 'Oddiy TFT ekran', servis: 'Servis qismi', orig: '', origi: '', orignf: '', yech: '' };
+  const TYPE_NOTE = { fog: '', korp: 'Orqa korpus: ramka va SIM sloti bilan', batt: 'Batareya: original sigʻim, oshibka chiqmaydi', hd: 'Kundalik taʼmir uchun', hdp: 'Tiniqroq, originalga yaqin rang', incell: 'Arzon, kundalik taʼmir', oled: 'Eng yorqin, originalga eng yaqin', tft: 'Oddiy TFT ekran', servis: 'Servis qismi', orig: '', origi: '', orignf: '', yech: '' };
   const typeNote = (tc) => [TYPE_RES[tc], TYPE_NOTE[tc]].filter(Boolean).join(' · ');
-  const TYPE_ORDER = ['hd', 'incell', 'tft', 'hdp', 'oled', 'fog', 'origi', 'orignf', 'orig', 'yech', 'servis', 'batt'];
+  const TYPE_ORDER = ['hd', 'incell', 'tft', 'hdp', 'oled', 'fog', 'origi', 'orignf', 'orig', 'yech', 'servis', 'batt', 'korp'];
 
   /* ---- bir xil model (turli sifat) bitta qatorga yig'iladi ---- */
   const tokSet = (p) => new Set([p._pm.main, ...p._pm.alts].map(norm));
@@ -1392,15 +1396,16 @@ function startShop() {
   const groups = [];
   const SALE_BADGE = '<span class="sale-badge">Chegirma</span>';
   products.forEach(p => {
-    const tc = typeClass(p.type, p.brand), k = [p.brand, norm(p._pm.main), tc === 'batt' ? 'batt' : ''].join('|'), ts = tokSet(p);
+    const tc = typeClass(p.type, p.brand), k = [p.brand, norm(p._pm.main), (tc === 'batt' || tc === 'korp') ? tc : ''].join('|'), ts = tokSet(p);
     const g = groups.find(g => g.k === k && similar(g.ts, ts));
     if (g) { g.vars.push(p); ts.forEach(x => g.ts.add(x)); g.key += ' ' + p._key; }
     else groups.push({ k, ts, vars: [p], key: p._key, brand: p.brand });
   });
-  groups.forEach(g => { g.kind = g.vars.some(v => typeClass(v.type, v.brand) === 'batt') ? 'batt' : 'lcd'; });
+  const kindOfTc = (tc) => tc === 'batt' || tc === 'korp' ? tc : 'lcd';
+  groups.forEach(g => { g.kind = kindOfTc(typeClass(g.vars[0].type, g.vars[0].brand)); });
   groups.forEach(g => g.vars.sort((a, b) => TYPE_ORDER.indexOf(typeClass(a.type, a.brand)) - TYPE_ORDER.indexOf(typeClass(b.type, b.brand)) || a.retail - b.retail));
   // tartib: brend, keyin bo'lim (HD+ → OLED/Yechma → Change Glass → Batareya), keyin model nomi A dan Z gacha (A02, A03, A03S…)
-  const SEC_RANK = { hd: 0, incell: 0, tft: 0, hdp: 0, oled: 1, fog: 1, yech: 1, origi: 2, orig: 2, orignf: 2, servis: 2, batt: 3 };
+  const SEC_RANK = { hd: 0, incell: 0, tft: 0, hdp: 0, oled: 1, fog: 1, yech: 1, origi: 2, orig: 2, orignf: 2, servis: 2, batt: 3, korp: 4 };
   const BRAND_ORDER = [...new Set(products.map(p => p.brand))];
   const natCmp = (a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
   groups.forEach(g => { g.sec = Math.min(...g.vars.map(v => SEC_RANK[typeClass(v.type, v.brand)] ?? 2)); g.sortName = g.vars[0]._pm.main.replace(/\+/g, ' 0+');
@@ -1507,7 +1512,7 @@ function startShop() {
 
   /* ---- sifat turi chiplari ---- */
   const typeChips = $('typeChips');
-  const DOT = { hd: '#2D5BA8', incell: '#1A4A9C', hdp: '#1F6FE5', oled: '#16181D', tft: '#8A7440', servis: '#1A4FA8', orig: '#1550B8', orignf: '#3A78D6', origi: '#1550B8', batt: '#3B7A2A', fog: '#5B3E8A', yech: '#1550B8' };
+  const DOT = { hd: '#2D5BA8', incell: '#1A4A9C', hdp: '#1F6FE5', oled: '#16181D', tft: '#8A7440', servis: '#1A4FA8', orig: '#1550B8', orignf: '#3A78D6', origi: '#1550B8', batt: '#3B7A2A', korp: '#17191B', fog: '#5B3E8A', yech: '#1550B8' };
   ['all', ...TYPE_ORDER.filter(t => products.some(p => typeClass(p.type, p.brand) === t))].filter((t, i, a) => a.findIndex(x => TYPE_LABEL[x] === TYPE_LABEL[t]) === i).forEach(t => {
     const el = document.createElement('button');
     el.type = 'button'; el.className = 'chip'; el.setAttribute('aria-pressed', String(t === qtype));
@@ -1638,8 +1643,10 @@ function startShop() {
 
   /* ---- kategoriya: LCD ekranlar / Batareyalar ---- */
   const kindCount = (k, b) => groups.filter(g => (k === 'all' || g.kind === k) && (!b || b === 'Barchasi' || g.brand === b)).length;
-  $('kindLcd').textContent = kindCount('lcd'); $('kindBatt').textContent = kindCount('batt');
-  if (!kindCount('batt')) $('kindSeg').hidden = true;
+  $('kindLcd').textContent = kindCount('lcd'); $('kindBatt').textContent = kindCount('batt'); $('kindKorp').textContent = kindCount('korp');
+  if (!kindCount('korp')) $('kindSeg').querySelector('[data-kind="korp"]').remove();
+  $('kindSeg').style.gridTemplateColumns = `repeat(${$('kindSeg').children.length}, 1fr)`; $('kindSeg').classList.toggle('three', $('kindSeg').children.length > 2);
+  if (!kindCount('batt') && !kindCount('korp')) $('kindSeg').hidden = true;
   function syncKind() {
     $('kindSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
     [...chips.children].forEach(c => {
@@ -1648,9 +1655,9 @@ function startShop() {
       c.querySelector('i').textContent = n;
       if (c._row) { c._row.hidden = c.hidden; c._row.querySelector('small').textContent = n + ' ta model'; }
     });
-    [...typeChips.children].forEach(c => { c.hidden = c.dataset.t !== 'all' && (c.dataset.t === 'batt') !== (kind === 'batt'); });
-    if (kind !== 'all' && qtype !== 'all' && (qtype === 'batt') !== (kind === 'batt')) typeChips.firstChild.click();
-    if (kind === 'batt') typeChips.hidden = true; else typeChips.hidden = false;
+    [...typeChips.children].forEach(c => { c.hidden = c.dataset.t !== 'all' && kindOfTc(c.dataset.t) !== kind; });
+    if (kind !== 'all' && qtype !== 'all' && kindOfTc(qtype) !== kind) typeChips.firstChild.click();
+    typeChips.hidden = kind !== 'lcd';
     const cur = [...chips.children].find(c => c.dataset.brand === brand);
     if (cur && cur.hidden) chips.firstChild.click();
   }
@@ -1664,7 +1671,7 @@ function startShop() {
   const CATS = [['lcd', 'all', 'Hammasi'], ['lcd', 'hdp', 'In-Cell HD+'], ['lcd', 'oled', 'OLED'], ['lcd', 'yech', 'Yechma'], ['lcd', 'orig', 'Change Glass'], ['lcd', 'orignf', 'Ramkasiz']]
     .filter(([k, t]) => t === 'all' || groups.some(g => g.kind === k && (t === 'all' || g.recs.some(r => TYPE_LABEL[r.tc] === TYPE_LABEL[t]))));
   function pickCat(k, t) {
-    kind = k; qtype = t; catChips.hidden = k === 'batt';
+    kind = k; qtype = t; catChips.hidden = k !== 'lcd';
     [...catChips.children].forEach(c => c.setAttribute('aria-pressed', String(c.dataset.k === k && c.dataset.t === t)));
     typeChips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.t === t)));
     syncKind(); applyFilter();
@@ -2192,10 +2199,11 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       const row = (k, v, cls) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = k; b.textContent = v; if (cls) b.className = cls; d.append(a, b); info.appendChild(d); };
       const st = +p.stock || 0;
       row('Omborda', r.out ? 'Hozircha yoʻq' : st <= 5 ? `Kam qoldi: ${st} ta` : 'Bor', r.out ? 'no' : st <= 5 ? 'low' : 'ok');
-      row('Sifat', [TYPE_LABEL[r.tc], typeNote(r.tc)].filter(Boolean).join(' · '));
+      if (r.tc === 'korp') row('Tavsif', typeNote(r.tc));
+      else row('Sifat', [TYPE_LABEL[r.tc], typeNote(r.tc)].filter(Boolean).join(' · '));
       const alts = [...new Set(g.vars.flatMap(v => [v._pm.main, ...v._pm.alts]))];
       if (alts.length > 1) row('Mos keladi', alts.join(', '));
-      row('Kafolat', r.tc === 'batt' ? '1 oy' : 'sensoriga 1 oy');
+      if (r.tc !== 'korp') row('Kafolat', r.tc === 'batt' ? '1 oy' : 'sensoriga 1 oy');
       const foot = $('pdFoot'), q = cart[id] || 0;
       if (r.out) {
         const on = id in watch;
