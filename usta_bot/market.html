@@ -849,7 +849,8 @@
     .app .row.grp > .glyph .pa { height: 78%; }
     .app .row.grp > .thumb { border-bottom: 1px solid var(--hair); }
     .app .row.grp > .thumb { display: block; position: relative; }
-    .app .row.grp > .thumb img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
+    .app .row.grp > .thumb { padding: 0; }
+    .app .row.grp > .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
     .app .row.grp .info { padding: 10px 10px 4px; }
     .app .row.grp .name { font-size: 15px; margin: 3px 0 2px; }
     .app .row.grp .alts { font-size: 11.5px; margin: 0 0 2px; -webkit-line-clamp: 1; }
@@ -867,8 +868,8 @@
     .app .row.grp.in-cart { box-shadow: 0 0 0 2px var(--lime); border-color: transparent; }
     .app .row.grp.out > .thumb, .app .row.grp.out > .glyph { opacity: .5; }
     /* rasm katakni to'liq egallaydi va kesilmaydi (grid ichida height:100% ishlamaydi, shuning uchun absolute) */
-    .pd-art.photo { background: #fff; border: 1px solid var(--hair); display: block; position: relative; height: 300px; }
-    .pd-art.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 12px; box-sizing: border-box; }
+    .pd-art.photo { background: #fff; border: 1px solid var(--hair); display: block; position: relative; height: auto; aspect-ratio: 1 / 1; }
+    .pd-art.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 0; box-sizing: border-box; }
     /* tovar rasmi: uzoq bosilganda manzil/saqlash menyusi chiqmaydi, bosish kartaning o'ziga o'tadi */
     .thumb img, .pop-art img, .pd-art img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
       -webkit-user-drag: none; pointer-events: none; }
