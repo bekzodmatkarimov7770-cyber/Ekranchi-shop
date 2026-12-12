@@ -1351,6 +1351,16 @@ function startShop() {
       + `<rect x="38" y="11" width="20" height="5" rx="2.5" fill="#17191B"/><text x="48" y="80" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${tx}">${nm}</text>`
       + `<rect x="34" y="128" width="28" height="3" rx="1.5" fill="${a.txt ? '#ffffff88' : '#17191B44'}"/></svg>`;
   }
+  /* Rasm serverdan bir urinishda kelmasa (Telegram bilan aloqa uzilsa), 2 marta qayta so'raymiz, keyin belgi chiqadi */
+  function retryImg(im, fail) {
+    let n = 0, base = '';
+    im.onerror = () => {
+      const cur = String(im.getAttribute('src') || ''), b = cur.replace(/&r=\d+$/, '');
+      if (b !== base) { base = b; n = 0; }
+      if (n < 2 && /[?&]img=/.test(b)) { n++; setTimeout(() => { if (String(im.getAttribute('src') || '').replace(/&r=\d+$/, '') === b) im.src = b + '&r=' + n; }, 1500 * n); return; }
+      if (fail) fail();
+    };
+  }
   const glyphHTML = (tc, brand) => `<div class="glyph t-${tc} ak-${artKind(tc)}" aria-hidden="true">${phoneArt(brand, tc)}</div>`;
   function brandMark(b, h) {
     const L = LOGOS[b];
@@ -1444,7 +1454,7 @@ function startShop() {
       const p = document.createElement('p'); p.textContent = bn.desc || '';
       tx.append(bd, h3, p); c.appendChild(tx);
       const src = safeImg(bn.img);
-      if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; im.decoding = 'async'; c.appendChild(im); }
+      if (src) { const im = document.createElement('img'); retryImg(im); im.src = src; im.alt = ''; im.decoding = 'async'; c.appendChild(im); }
       track.appendChild(c);
       dots.appendChild(document.createElement('i'));
     });
@@ -1530,7 +1540,7 @@ function startShop() {
       </div>
       <div class="vars"></div>`;
     if (photo) { const im = el.querySelector('.thumb img'); im.src = photo; im.alt = p.brand + ' ' + p._pm.main;
-      im.onerror = () => { im.parentNode.outerHTML = glyphHTML(typeClass(p.type, p.brand), p.brand); addSale(); }; }
+      retryImg(im, () => { im.parentNode.outerHTML = glyphHTML(typeClass(p.type, p.brand), p.brand); addSale(); }); }
     // In-Cell HD+ hammasi chegirmada: rasmning pastki o'ng burchagida belgi
     const onSale = g.vars.some(v => typeClass(v.type, v.brand) === 'hdp');
     const addSale = () => { const box = onSale && el.querySelector('.thumb, .glyph'); if (box && !box.querySelector('.sale-badge')) box.insertAdjacentHTML('beforeend', SALE_BADGE); };
@@ -2152,7 +2162,7 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       const c = document.createElement('button'); c.type = 'button'; c.className = 'pop-card';
       const art = document.createElement('div'); art.className = 'pop-art';
       const photo = (g.vars.find(v => /^https:\/\/\S+$/.test(v.img || '')) || {}).img;
-      if (photo) { const im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = photo; im.onerror = () => { art.innerHTML = glyphHTML(r.tc, r.p.brand); }; art.appendChild(im); }
+      if (photo) { const im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; retryImg(im, () => { art.innerHTML = glyphHTML(r.tc, r.p.brand); }); im.src = photo; art.appendChild(im); }
       else art.innerHTML = glyphHTML(r.tc, r.p.brand);
       const sm = document.createElement('small'); sm.textContent = p.brand;
       const nm = document.createElement('b'); nm.textContent = p._pm.main;
@@ -2173,7 +2183,7 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       const art = $('pdArt'), photo = hasImg(p) ? p.img : (g.vars.find(hasImg) || {}).img;
       art.innerHTML = ''; art.classList.toggle('photo', !!photo);
       const sale = () => { if (r.tc === 'hdp' && !art.querySelector('.sale-badge')) art.insertAdjacentHTML('beforeend', SALE_BADGE); };
-      if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; im.src = photo; im.onerror = () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand); sale(); }; art.appendChild(im); }
+      if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; retryImg(im, () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand); sale(); }); im.src = photo; art.appendChild(im); }
       else art.innerHTML = glyphHTML(r.tc, r.p.brand);
       sale();
       $('pdVars').innerHTML = g.recs.map((x, i) => `<button type="button" data-var="${i}" class="${x.out ? 'out' : ''}" aria-pressed="${x === r}">${TYPE_LABEL[x.tc]}${x.p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''}</button>`).join('');
