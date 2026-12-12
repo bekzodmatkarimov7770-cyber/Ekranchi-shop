@@ -556,6 +556,27 @@ def set_status(p, status, note=None, by="bot"):
 
 # ===================== BOT =====================
 bot = telebot.TeleBot(BOT_TOKEN, threaded=False)
+# Telegram'ga ulanish 15 soniya kutilmasin: ulanmasa tezroq qayta urinamiz (rasm va webhook javoblari kechikmaydi)
+telebot.apihelper.CONNECT_TIMEOUT = 6
+
+
+class _HideToken(logging.Filter):
+    """Xato loglarida Telegram so'rov manzili bilan birga bot tokeni ham chiqib qolardi: uni yashiramiz."""
+    def filter(self, record):
+        if not BOT_TOKEN:
+            return True
+        try:
+            msg = record.getMessage()
+            if record.exc_info:
+                msg = msg + "\n" + logging.Formatter().formatException(record.exc_info)
+                record.exc_info = None
+            record.exc_text = None
+            record.msg, record.args = msg.replace(BOT_TOKEN, "<BOT_TOKEN>"), None
+        except Exception:
+            pass
+        return True
+
+log.addFilter(_HideToken())
 app = Flask(__name__)
 
 def user_link(uid, name):
@@ -1190,15 +1211,40 @@ def img_url(file_id):
 
 
 
+# Vercel serveridan api.telegram.org ga ulanish ba'zan uziladi (ConnectTimeout, Connection reset).
+# Shuning uchun rasm olish va yuklashda bir necha marta qayta urinamiz.
+TG_TRIES = 3
+
+def _tg_retry(fn, what, tries=TG_TRIES, only_connect=False):
+    """fn() ni qayta urinib chaqiradi. only_connect=True: faqat ulanish xatosida qayta urinadi (so'rov yuborilmagan bo'lishi kerak)."""
+    last = None
+    for i in range(tries):
+        try:
+            return fn()
+        except Exception as e:
+            last = e
+            if only_connect and not isinstance(e, (requests.exceptions.ConnectionError, requests.exceptions.Timeout)):
+                break
+            if i < tries - 1:
+                log.warning("%s: %s-urinish o'tmadi (%s), qayta urinamiz", what, i + 1, type(e).__name__)
+                time.sleep(0.4 * (i + 1))
+    raise last
+
+
 def serve_img(fid):
     if not FILE_ID_RE.match(fid or ""):
         return "Bad request", 400
     try:
-        f = bot.get_file(fid)
-        data = bot.download_file(f.file_path)
+        f = _tg_retry(lambda: bot.get_file(fid), "rasm manzili")
+        data = _tg_retry(lambda: bot.download_file(f.file_path), "rasm fayli")
     except Exception:
         log.exception("rasm olinmadi")
-        return "Not found", 404
+        # Vaqtinchalik xato: keshlanmasin, Mini App birozdan keyin qayta so'raydi
+        resp = app.response_class("Rasm vaqtincha olinmadi", status=503, mimetype="text/plain")
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers["Retry-After"] = "2"
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+        return resp
     path = (f.file_path or "").lower()
     ct = "image/png" if path.endswith(".png") else "image/webp" if path.endswith(".webp") else "image/jpeg"
     resp = app.response_class(data, mimetype=ct)
@@ -1211,8 +1257,9 @@ def upload_photo_bytes(raw, name="tovar.jpg"):
     """Rasmni adminga yuborib file_id oladi, keyin xabarni o'chiradi. Telegram rasm ombori vazifasini bajaradi."""
     for aid in ADMIN_IDS:
         try:
-            msg = bot.send_photo(aid, telebot.types.InputFile(io.BytesIO(raw), file_name=name),
-                                 disable_notification=True)
+            msg = _tg_retry(lambda: bot.send_photo(aid, telebot.types.InputFile(io.BytesIO(raw), file_name=name),
+                                                   disable_notification=True),
+                            f"rasm yuklash -> {aid}", only_connect=True)
             fid = msg.photo[-1].file_id
             try: bot.delete_message(aid, msg.message_id)
             except Exception: pass
@@ -1929,7 +1976,7 @@ def admin_api():
             return jsonify({"error": "Rasm juda katta: 3 MB gacha bo'lsin."}), 400
         fid = upload_photo_bytes(raw, "tovar." + ("png" if mm.group(1) == "png" else "jpg"))
         if not fid:
-            return jsonify({"error": "Rasm yuklanmadi: botga admin /start bosganini tekshiring."}), 502
+            return jsonify({"error": "Rasm yuklanmadi: Telegram bilan aloqa uzildi. Bir ozdan keyin qayta urinib ko'ring; takrorlansa, botga admin /start bosganini tekshiring."}), 502
         return jsonify({"ok": True, "url": img_url(fid)})
     if action == "catalog_save" and request.method == "POST":
         body = request.get_json(silent=True) or {}
