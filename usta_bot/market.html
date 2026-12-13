@@ -861,7 +861,8 @@
     .app .row.grp.colors .var { display: none; }
     .csum { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #F4F5F6; }
     .cdots { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .cdots .cdot { width: 14px; height: 14px; }
+    .cdots .cdot { width: 18px; height: 18px; padding: 0; cursor: pointer; }
+    .cdots .cdot.on { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--night); }
     .cdots .cdot.out { opacity: .3; }
     .cdots small { color: var(--muted); font-size: 11.5px; margin-left: 2px; }
     .csum .pick { height: 36px; border: 0; border-radius: 12px; background: var(--lime); color: var(--night); font: inherit; font-weight: 700; font-size: 14px; }
@@ -1352,10 +1353,10 @@ function startShop() {
   };
   const artKind = (tc) => tc === 'korp' ? 'korp' : tc === 'batt' ? 'batt' : (tc === 'oled' || tc === 'fog') ? 'dark' : /^orig|yech|servis/.test(tc) ? 'orig' : tc === 'hdp' ? 'bright' : tc === 'tft' ? 'tft' : 'light';
   let artSeq = 0;
-  function phoneArt(brand, tc) {
+  function phoneArt(brand, tc, color) {
     const k = artKind(tc), nm = String(brand || '').split(' ')[0], col = (LOGOS[brand] && LOGOS[brand][2]) || WORDMARK[brand] || '#17191B';
     const fs = nm.length > 7 ? 13 : nm.length > 5 ? 16 : 18, id = 'pa' + (++artSeq);
-    if (k === 'korp') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><rect x="4" y="2" width="88" height="146" rx="16" fill="#17191B"/><rect x="8" y="6" width="80" height="138" rx="13" fill="#3A3D41"/><rect x="14" y="12" width="36" height="36" rx="10" fill="#17191B"/><circle cx="24" cy="22" r="6" fill="#55595E"/><circle cx="40" cy="22" r="6" fill="#55595E"/><circle cx="24" cy="38" r="6" fill="#55595E"/><circle cx="40" cy="38" r="3" fill="#65D400"/><text x="48" y="100" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="#fff">${nm}</text></svg>`;
+    if (k === 'korp') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><rect x="4" y="2" width="88" height="146" rx="16" fill="#17191B"/><rect x="8" y="6" width="80" height="138" rx="13" fill="${color || '#3A3D41'}"/><rect x="14" y="12" width="36" height="36" rx="10" fill="#17191B"/><circle cx="24" cy="22" r="6" fill="#55595E"/><circle cx="40" cy="22" r="6" fill="#55595E"/><circle cx="24" cy="38" r="6" fill="#55595E"/><circle cx="40" cy="38" r="3" fill="#65D400"/><text x="48" y="100" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${color && lightHex(color) ? '#17191B' : '#fff'}">${nm}</text></svg>`;
     if (k === 'batt') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><rect x="36" y="2" width="24" height="9" rx="3" fill="#17191B"/><rect x="14" y="9" width="68" height="139" rx="11" fill="#17191B"/><rect x="20" y="15" width="56" height="127" rx="7" fill="#fff"/><rect x="20" y="62" width="56" height="80" rx="7" fill="#65D400"/><text x="48" y="46" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${col}">${nm}</text><path d="M52 78l-14 24h10l-4 22 15-27H49z" fill="#fff"/></svg>`;
     const a = ART[k], tx = a.txt || col;
     return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.scr[0]}"/><stop offset="1" stop-color="${a.scr[1]}"/></linearGradient>${a.glow ? `<radialGradient id="${id}g" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#65D400" stop-opacity=".9"/><stop offset=".5" stop-color="#7B4DFF" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>` : ''}</defs>`
@@ -1375,7 +1376,10 @@ function startShop() {
       if (fail) fail();
     };
   }
-  const glyphHTML = (tc, brand) => `<div class="glyph t-${tc} ak-${artKind(tc)}" aria-hidden="true">${phoneArt(brand, tc)}</div>`;
+  const lightHex = (h) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
+  const glyphHTML = (tc, brand, color) => `<div class="glyph t-${tc} ak-${artKind(tc)}" aria-hidden="true">${phoneArt(brand, tc, color)}</div>`;
+  // korpus rangining hex kodi (rasm bo'lmasa telefon orqasi shu rangda chiziladi)
+  const colorHex = (p) => { const c = korpColor(p); return c ? COLOR_HEX[c.toLowerCase()] || null : null; };
   function brandMark(b, h) {
     const L = LOGOS[b];
     if (L) {
@@ -1548,12 +1552,14 @@ function startShop() {
   const rows = new Map();
   const frag = document.createDocumentFragment();
   groups.forEach(g => {
-    const p = g.vars[0];
-    const photo = (g.vars.find(v => /^https:\/\/\S+$/.test(v.img || '')) || {}).img || '';
+    const withImg = g.vars.find(v => /^https:\/\/\S+$/.test(v.img || ''));
+    // korpus: kartada rasmi bor rang ko'rsatiladi (rang va rasm bir-biriga mos bo'lsin)
+    const p = typeClass(g.vars[0].type, g.vars[0].brand) === 'korp' && withImg ? withImg : g.vars[0];
+    const photo = (withImg || {}).img || '';
     const el = document.createElement('article');
     el.className = 'row grp';
     el.innerHTML = `
-      ${photo ? '<div class="thumb"><img loading="lazy" decoding="async" alt=""></div>' : glyphHTML(typeClass(p.type, p.brand), p.brand)}
+      ${photo ? '<div class="thumb"><img loading="lazy" decoding="async" alt=""></div>' : glyphHTML(typeClass(p.type, p.brand), p.brand, colorHex(p))}
       <div class="info">
         <div class="meta"><span class="br"></span></div>
         <div class="name"></div>
@@ -1561,7 +1567,7 @@ function startShop() {
       </div>
       <div class="vars"></div>`;
     if (photo) { const im = el.querySelector('.thumb img'); im.src = photo; im.alt = p.brand + ' ' + p._pm.main;
-      retryImg(im, () => { im.parentNode.outerHTML = glyphHTML(typeClass(p.type, p.brand), p.brand); addSale(); }); }
+      retryImg(im, () => { im.parentNode.outerHTML = glyphHTML(typeClass(p.type, p.brand), p.brand, colorHex(p)); addSale(); }); }
     // In-Cell HD+ hammasi chegirmada: rasmning pastki o'ng burchagida belgi
     const onSale = g.vars.some(v => typeClass(v.type, v.brand) === 'hdp');
     const addSale = () => { const box = onSale && el.querySelector('.thumb, .glyph'); if (box && !box.querySelector('.sale-badge')) box.insertAdjacentHTML('beforeend', SALE_BADGE); };
@@ -1597,9 +1603,21 @@ function startShop() {
       el.classList.add('colors');
       const live = g.recs.filter(x => !x.out), min = Math.min(...(live.length ? live : g.recs).map(x => x.p.retail));
       const sum = document.createElement('div'); sum.className = 'csum';
-      sum.innerHTML = `<div class="cdots">${g.recs.map(x => `<i class="cdot${x.out ? ' out' : ''}" title="${escT(korpColor(x.p))}" style="background:${COLOR_HEX[korpColor(x.p).toLowerCase()] || '#ccc'}"></i>`).join('')}<small>${g.recs.length} ta rang</small></div><div class="price"></div><button type="button" class="pick">Rang tanlash</button>`;
+      sum.innerHTML = `<div class="cdots">${g.recs.map((x, i) => `<button type="button" data-ci="${i}" class="cdot${x.out ? ' out' : ''}${x.p === p ? ' on' : ''}" title="${escT(korpColor(x.p))}" aria-label="${escT(korpColor(x.p))}" style="background:${colorHex(x.p) || '#ccc'}"></button>`).join('')}<small>${g.recs.length} ta rang</small></div><div class="price"></div><button type="button" class="pick">Rang tanlash</button>`;
       sum.querySelector('.price').innerHTML = `<b>${fmt(min)}</b><small>1 dona</small>`;
-      sum.querySelector('.pick').onclick = (e) => { e.stopPropagation(); haptic(); openProduct(g); };
+      let cur = g.recs.find(x => x.p === p);
+      sum.querySelector('.pick').onclick = (e) => { e.stopPropagation(); haptic(); openProduct(g, cur); };
+      // rang nuqtasi bosilsa kartadagi rasm shu rangnikiga almashadi
+      sum.querySelector('.cdots').onclick = (e) => {
+        const b = e.target.closest('[data-ci]'); if (!b) return; e.stopPropagation(); haptic();
+        cur = g.recs[+b.dataset.ci]; const v = cur.p;
+        sum.querySelectorAll('.cdot').forEach(d => d.classList.toggle('on', d === b));
+        const old = el.querySelector('.thumb, .glyph'), ok = /^https:\/\/\S+$/.test(v.img || '');
+        const tmp = document.createElement('div');
+        tmp.innerHTML = ok ? '<div class="thumb"><img decoding="async" alt=""></div>' : glyphHTML('korp', v.brand, colorHex(v));
+        const nb = tmp.firstChild; old.replaceWith(nb);
+        if (ok) { const im = nb.querySelector('img'); im.alt = v.brand + ' ' + v._pm.main; retryImg(im, () => { nb.outerHTML = glyphHTML('korp', v.brand, colorHex(v)); }); im.src = v.img; }
+      };
       box.appendChild(sum);
     }
     frag.appendChild(el);
@@ -1781,7 +1799,7 @@ function startShop() {
       const p = byId.get(id), q = cart[id], pr = priceOf(p);
       const line = document.createElement('div'); line.className = 'line has-art';
 const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
-      line.innerHTML = `${glyphHTML(tc, p.brand)}<div class="linfo" data-line="${id}" role="button" tabindex="0" aria-expanded="${isOpen}"><div class="nm"></div><div class="sub">${q} × ${fmtN(pr)} = <b>${fmt(pr * q)}</b></div></div>${stepperHTML(id, q)}<div class="line-more"${isOpen ? '' : ' hidden'}></div>`;
+      line.innerHTML = `${glyphHTML(tc, p.brand, colorHex(p))}<div class="linfo" data-line="${id}" role="button" tabindex="0" aria-expanded="${isOpen}"><div class="nm"></div><div class="sub">${q} × ${fmtN(pr)} = <b>${fmt(pr * q)}</b></div></div>${stepperHTML(id, q)}<div class="line-more"${isOpen ? '' : ' hidden'}></div>`;
       const more = line.querySelector('.line-more');
       const row = (label, text) => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = label + ' '; d.append(b, document.createTextNode(text)); more.appendChild(d); };
       if (p._pm.alts.length) row('Mos keladi:', [p._pm.main, ...p._pm.alts].join(', '));
@@ -2212,13 +2230,14 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       $('pdTitle').textContent = `${p.brand} ${p._pm.main}`;
       $('pdName').textContent = p._pm.main + (p._pm.tags.includes('Ramkali') ? ' (ramkali)' : '');
       $('pdBrand').innerHTML = brandMark(p.brand, 13);
-      // tanlangan variantning o'z rasmi; bo'lmasa modelning boshqa rasmi
+      // tanlangan variantning o'z rasmi; bo'lmasa modelning boshqa rasmi (korpusda boshqa rang rasmi emas, shu rangdagi chizma)
       const hasImg = v => /^https:\/\/\S+$/.test(v.img || '');
-      const art = $('pdArt'), photo = hasImg(p) ? p.img : (g.vars.find(hasImg) || {}).img;
+      const own = r.tc === 'korp' && colorHex(p);
+      const art = $('pdArt'), photo = hasImg(p) ? p.img : own ? '' : (g.vars.find(hasImg) || {}).img;
       art.innerHTML = ''; art.classList.toggle('photo', !!photo);
       const sale = () => { if (r.tc === 'hdp' && !art.querySelector('.sale-badge')) art.insertAdjacentHTML('beforeend', SALE_BADGE); };
-      if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; retryImg(im, () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand); sale(); }); im.src = photo; art.appendChild(im); }
-      else art.innerHTML = glyphHTML(r.tc, r.p.brand);
+      if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; retryImg(im, () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand, colorHex(p)); sale(); }); im.src = photo; art.appendChild(im); }
+      else art.innerHTML = glyphHTML(r.tc, r.p.brand, colorHex(p));
       sale();
       $('pdVars').innerHTML = g.recs.map((x, i) => `<button type="button" data-var="${i}" class="${x.out ? 'out' : ''}" aria-pressed="${x === r}">${varLabelHTML(x.p, x.tc)}${x.p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''}</button>`).join('');
       $('pdRetail').textContent = fmt(p.retail);
