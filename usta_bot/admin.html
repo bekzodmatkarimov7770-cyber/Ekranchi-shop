@@ -280,6 +280,7 @@
           <button type="button" data-pk="korp" aria-pressed="false">📦 Korpus<i id="pkKorp"></i></button>
           <button type="button" data-pk="glas" aria-pressed="false">🪟 Glass+OCA<i id="pkGlas"></i></button>
           <button type="button" data-pk="frm" aria-pressed="false">🔲 Frame<i id="pkFrm"></i></button>
+          <button type="button" data-pk="cov" aria-pressed="false">🛡️ Cover<i id="pkCov"></i></button>
         </div>
         <div class="tools">
           <label class="search"><input id="pq" type="search" placeholder="Model nomi yoki ID" aria-label="Tovar qidirish"></label>
@@ -632,7 +633,7 @@
     const low = catalog.filter(p => p.active !== false && +val(p, 'stock') > 0 && +val(p, 'stock') <= LOW).length;
     $('tProd').textContent = out || ''; $('tProd').style.color = out ? 'var(--danger)' : '';
     $('pfAll').textContent = catalog.length; $('pfLow').textContent = low; $('pfOut').textContent = out;
-    $('pkLcd').textContent = catalog.filter(p => kindOf(p) === 'lcd').length; $('pkBatt').textContent = catalog.filter(p => kindOf(p) === 'batt').length; $('pkKorp').textContent = catalog.filter(p => kindOf(p) === 'korp').length; $('pkGlas').textContent = catalog.filter(p => kindOf(p) === 'glas').length; $('pkFrm').textContent = catalog.filter(p => kindOf(p) === 'frm').length;
+    $('pkLcd').textContent = catalog.filter(p => kindOf(p) === 'lcd').length; $('pkBatt').textContent = catalog.filter(p => kindOf(p) === 'batt').length; $('pkKorp').textContent = catalog.filter(p => kindOf(p) === 'korp').length; $('pkGlas').textContent = catalog.filter(p => kindOf(p) === 'glas').length; $('pkFrm').textContent = catalog.filter(p => kindOf(p) === 'frm').length; $('pkCov').textContent = catalog.filter(p => kindOf(p) === 'cov').length;
     $('pfHid').textContent = catalog.filter(p => val(p, 'active') === false).length; $('pfDirty').textContent = edits.size || '';
   }
   function renderBrands() {
@@ -642,7 +643,7 @@
     $('typeList').innerHTML = [...new Set(catalog.map(p => p.type))].map(t => `<option value="${esc(t)}">`).join('');
   }
   // batareyalar ekranlardan alohida ko'rsatiladi
-  const kindOf = (p) => { const t = val(p, 'type') + ' ' + p.type; return /^\s*frame\s*$/i.test(String(val(p, 'type'))) ? 'frm' : /glass\s*\+?\s*oca/i.test(t) ? 'glas' : /korpus/i.test(t) ? 'korp' : /batar|battery|akkum/i.test(t) ? 'batt' : 'lcd'; };
+  const kindOf = (p) => { const t = val(p, 'type') + ' ' + p.type; return /^\s*cover\b/i.test(String(val(p, 'type'))) ? 'cov' : /^\s*frame\s*$/i.test(String(val(p, 'type'))) ? 'frm' : /glass\s*\+?\s*oca/i.test(t) ? 'glas' : /korpus/i.test(t) ? 'korp' : /batar|battery|akkum/i.test(t) ? 'batt' : 'lcd'; };
   function filteredProducts() {
     const q = pq.trim().toLowerCase().replace(/[\s/]+/g, '');
     return catalog.filter(p => {
@@ -658,8 +659,8 @@
   }
   const okImg = (u) => /^https:\/\/\S+$/.test(u || '') && String(u).length <= 500;
   // korpus rangi turdan: "Korpus Black" -> Black (har rangga o'z rasmi yuklanadi)
-  const korpCol = (p) => ((String(p.type || '').match(/korpus\s+(.+)/i) || [])[1] || '').trim();
-  const COLOR_HEX = { black: '#1D1D1F', white: '#F5F5F2', blue: '#5B7FA6', gold: '#E6CF9F', grey: '#8E8E93', gray: '#8E8E93', green: '#8FB79A', pink: '#F2C2CC', purple: '#A99BC9', natural: '#BDB6AA', desert: '#C9AE92' };
+  const korpCol = (p) => ((String(p.type || '').match(/^\s*(?:korpus|cover)\s+(.+)/i) || [])[1] || '').trim();
+  const COLOR_HEX = { yellow: '#F2D45C', silver: '#C9CCD1', orange: '#F08A3C', red: '#D8413A', 'dark blue': '#243B63', black: '#1D1D1F', white: '#F5F5F2', blue: '#5B7FA6', gold: '#E6CF9F', grey: '#8E8E93', gray: '#8E8E93', green: '#8FB79A', pink: '#F2C2CC', purple: '#A99BC9', natural: '#BDB6AA', desert: '#C9AE92' };
   const cHex = (c) => COLOR_HEX[String(c).toLowerCase()] || '#ccc';
   // korpusning bitta rangi: model kartasi ichidagi ixcham qator
   function colorRowHTML(p) {
@@ -680,14 +681,14 @@
   function groupHTML(items) {
     const p = items[0], out = items.filter(x => +val(x, 'stock') <= 0).map(korpCol), noimg = items.filter(x => !okImg(val(x, 'img'))).map(korpCol);
     return `<article class="pgroup">
-      <div class="g-head"><div><div class="p-meta">${esc(p.brand)}, Korpus, ${items.length} ta rang</div><div class="p-name">${esc(val(p, 'name'))}</div></div>
+      <div class="g-head"><div><div class="p-meta">${esc(p.brand)}, ${kindOf(p) === "cov" ? "Cover" : "Korpus"}, ${items.length} ta rang</div><div class="p-name">${esc(val(p, 'name'))}</div></div>
         <div class="g-dots">${items.map(x => `<i class="c-dot${+val(x, 'stock') <= 0 ? ' out' : ''}" title="${esc(korpCol(x))}" style="background:${cHex(korpCol(x))}"></i>`).join('')}</div></div>
       ${out.length ? `<div class="g-note out">Tugagan: ${esc(out.join(', '))}</div>` : ''}
       ${noimg.length ? `<div class="g-note">Rasm yoʻq: ${esc(noimg.join(', '))}</div>` : ''}
       ${items.map(colorRowHTML).join('')}</article>`;
   }
   function prodHTML(p) {
-    if (kindOf(p) === 'korp' && korpCol(p)) return colorRowHTML(p);
+    if ((kindOf(p) === 'korp' || kindOf(p) === 'cov') && korpCol(p)) return colorRowHTML(p);
     const st = +val(p, 'stock'), hid = val(p, 'active') === false;
     return `<article class="prod${edits.has(p.id) ? ' dirty' : ''}${hid ? ' hidden-p' : ''} ${st <= 0 ? 'stock-0' : st <= LOW ? 'stock-low' : ''}" data-pid="${esc(p.id)}">
       <div class="p-top"><div><div class="p-meta">${esc(p.brand)}, ${esc(p.type)}, ID ${esc(p.id)}${hid ? ', <b>yashirilgan</b>' : ''}</div>
@@ -705,7 +706,7 @@
   function renderProducts() {
     if (!catalog) return;
     const list = filteredProducts();
-    if (pKind === 'korp') {
+    if (pKind === 'korp' || pKind === 'cov') {
       // korpus: model bo'yicha bitta karta (ranglar seed tartibida)
       const by = new Map(); list.forEach(p => { if (!korpCol(p)) return by.set('id' + p.id, [p]); const k = p.brand + '|' + val(p, 'name'); by.has(k) ? by.get(k).push(p) : by.set(k, [p]); });
       const gs = [...by.values()];
