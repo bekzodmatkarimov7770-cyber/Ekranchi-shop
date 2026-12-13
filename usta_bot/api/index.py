@@ -60,7 +60,11 @@ CATALOG_VERSION = "2026-12-11"
 # Faqat narxlar yangilanganda: qoldiq, yashirilgan mahsulotlar va nomlar bazada qoladi, dona narx SEED_CATALOG dan olinadi.
 PRICE_VERSION = "2026-10-26b"
 # Faqat yangi tovar qo'shilganda: seed'dagi, lekin bazada yo'q ID lar qo'shiladi, mavjud tovarlar (narx, qoldiq, rasm) o'zgarmaydi.
-SEED_ADD_VERSION = "2026-12-12-iphone-korpus"
+SEED_ADD_VERSION = "2026-12-13-korpus-rang"
+# Bazadagi bor tovarning turi va narxini seed'dagidek qilish kerak bo'lganda: shu ID larning type va retail i seed'dan olinadi
+# (qoldiq, rasm, nom va yashirilgani o'zgarmaydi). 3301-3307 korpuslar rangli bo'ldi (Korpus Black).
+SEED_SYNC_VERSION = "2026-12-13-korpus-rang"
+SEED_SYNC_IDS = ("3301", "3302", "3303", "3304", "3305", "3306", "3307")
 def _load_seed():
     """Boshlang'ich katalog bitta faylda turadi: catalog.seed.json (do'kon sahifasi ham zaxira sifatida shuni o'qiydi)."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -233,6 +237,7 @@ def _reseed_if_new_version():
         store_set("meta", "catalog_version", CATALOG_VERSION)
         store_set("meta", "price_version", PRICE_VERSION)
         store_set("meta", "seed_add_version", SEED_ADD_VERSION)
+        store_set("meta", "seed_sync_version", SEED_SYNC_VERSION)
     elif store_get("meta", "price_version") != PRICE_VERSION:
         log.info("Yangi narx versiyasi %s: faqat narxlar yangilanadi", PRICE_VERSION)
         cat = store_all("catalog")
@@ -249,6 +254,15 @@ def _reseed_if_new_version():
                                   for p in new})
             _set_many("stock", {p["id"]: int(p.get("stock") or 0) for p in new})
         store_set("meta", "seed_add_version", SEED_ADD_VERSION)
+    if store_get("meta", "seed_sync_version") != SEED_SYNC_VERSION:
+        cat = store_all("catalog")
+        seed = {p["id"]: p for p in SEED_CATALOG}
+        upd = {pid: {**cat[pid], "type": seed[pid]["type"], "retail": seed[pid]["retail"]}
+               for pid in SEED_SYNC_IDS if pid in cat and pid in seed}
+        if upd:
+            log.info("Seed'dan %d ta tovarning turi va narxi yangilanadi", len(upd))
+            _set_many("catalog", upd)
+        store_set("meta", "seed_sync_version", SEED_SYNC_VERSION)
     _catalog_version_ok = True
 
 def _ensure_catalog():
@@ -407,7 +421,7 @@ def notify_restock(pids):
         rows = []
         for p in items[:15]:
             lbl = _short_model({"n": p.get("name", ""), "b": p.get("brand", "")})
-            rows.append(f"{lbl}\n   {str(p.get('type') or '')[:11]:<11}{money(p.get('retail')):>12}")
+            rows.append(f"{lbl}\n   {str(p.get('type') or '')[:15]:<15}{money(p.get('retail')):>9}")
         lines = "<pre>" + h("\n".join(rows)) + "</pre>"
         safe_send(cid, f"🔔 <b>Siz kutgan ekran omborga keldi!</b>\n{lines}\n"
                        f"Tugab qolmasidan oldin <b>«🛍 Do'konni ochish»</b> tugmasini bosing 👇",
