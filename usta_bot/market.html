@@ -879,6 +879,16 @@
     .app .row.grp.out > .thumb, .app .row.grp.out > .glyph { opacity: .5; }
     /* rasm katakni to'liq egallaydi va kesilmaydi (grid ichida height:100% ishlamaydi, shuning uchun absolute) */
     .pd-art.photo { background: #fff; border: 1px solid var(--hair); display: block; position: relative; height: auto; aspect-ratio: 1 / 1; }
+    .pd-art.slider { display: block; position: relative; height: auto; aspect-ratio: 1 / 1; padding: 0; }
+    .sl-track { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+    .sl-track::-webkit-scrollbar { display: none; }
+    .sl-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; position: relative; }
+    .sl-slide.ph { background: #fff; }
+    .sl-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .sl-dots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 7px; pointer-events: none; }
+    .sl-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(0,0,0,.25); opacity: .65; transition: transform .15s, opacity .15s; }
+    .sl-dots i.on { opacity: 1; transform: scale(1.35); }
+    .sl-cnt { position: absolute; top: 12px; right: 12px; background: rgba(23,25,27,.72); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; pointer-events: none; }
     .pd-art.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 0; box-sizing: border-box; }
     /* tovar rasmi: uzoq bosilganda manzil/saqlash menyusi chiqmaydi, bosish kartaning o'ziga o'tadi */
     .thumb img, .pop-art img, .pd-art img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
@@ -2234,9 +2244,42 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       const hasImg = v => /^https:\/\/\S+$/.test(v.img || '');
       const own = r.tc === 'korp' && colorHex(p);
       const art = $('pdArt'), photo = hasImg(p) ? p.img : own ? '' : (g.vars.find(hasImg) || {}).img;
-      art.innerHTML = ''; art.classList.toggle('photo', !!photo);
+      // korpus: ranglar slayd bo'lib turadi, surilsa rang ham almashadi
+      const slide = r.tc === 'korp' && g.recs.length > 1 && g.recs.every(x => colorHex(x.p));
+      art.classList.toggle('slider', slide);
+      if (slide) {
+        const idx = g.recs.indexOf(r);
+        if (art._g !== g) {
+          art._g = g; art.classList.remove('photo'); art.innerHTML = '';
+          const track = document.createElement('div'); track.className = 'sl-track';
+          g.recs.forEach(x => {
+            const sd = document.createElement('div'); sd.className = 'sl-slide' + (hasImg(x.p) ? ' ph' : '');
+            if (hasImg(x.p)) { const im = document.createElement('img'); im.alt = `${x.p.brand} ${x.p._pm.main} ${korpColor(x.p)}`; im.draggable = false;
+              retryImg(im, () => { sd.classList.remove('ph'); sd.innerHTML = glyphHTML('korp', x.p.brand, colorHex(x.p)); }); im.src = x.p.img; sd.appendChild(im); }
+            else sd.innerHTML = glyphHTML('korp', x.p.brand, colorHex(x.p));
+            track.appendChild(sd);
+          });
+          const dots = document.createElement('div'); dots.className = 'sl-dots';
+          dots.innerHTML = g.recs.map(x => `<i style="background:${colorHex(x.p)}"></i>`).join('');
+          const cnt = document.createElement('span'); cnt.className = 'sl-cnt';
+          art.append(track, dots, cnt);
+          let t = 0;
+          track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => {
+            const i = Math.round(track.scrollLeft / track.clientWidth);
+            if (pd && pd.g === g && g.recs[i] && g.recs[i] !== pd.r) { haptic(); pd.r = g.recs[i]; renderProduct(); }
+          }, 90); }, { passive: true });
+          requestAnimationFrame(() => { track.scrollLeft = idx * track.clientWidth; });
+        } else {
+          const track = art.querySelector('.sl-track'), want = idx * track.clientWidth;
+          if (Math.abs(track.scrollLeft - want) > 4) track.scrollTo({ left: want, behavior: 'smooth' });
+        }
+        art.querySelectorAll('.sl-dots i').forEach((d, i) => d.classList.toggle('on', i === idx));
+        art.querySelector('.sl-cnt').textContent = `${idx + 1}/${g.recs.length} · ${korpColor(p)}`;
+      } else { art._g = null;
+      art.innerHTML = ''; art.classList.toggle('photo', !!photo); }
       const sale = () => { if (r.tc === 'hdp' && !art.querySelector('.sale-badge')) art.insertAdjacentHTML('beforeend', SALE_BADGE); };
-      if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; retryImg(im, () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand, colorHex(p)); sale(); }); im.src = photo; art.appendChild(im); }
+      if (slide) {}
+      else if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; retryImg(im, () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand, colorHex(p)); sale(); }); im.src = photo; art.appendChild(im); }
       else art.innerHTML = glyphHTML(r.tc, r.p.brand, colorHex(p));
       sale();
       $('pdVars').innerHTML = g.recs.map((x, i) => `<button type="button" data-var="${i}" class="${x.out ? 'out' : ''}" aria-pressed="${x === r}">${varLabelHTML(x.p, x.tc)}${x.p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''}</button>`).join('');
@@ -2263,7 +2306,7 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       }
     }
     function openProduct(g, r) { pd = { g, r: r || g.recs.find(x => !x.out) || g.recs[0] }; renderProduct(); $('prodSheet').classList.add('open'); $('prodSheet').querySelector('.pd-body').scrollTop = 0; }
-    function closeProduct() { $('prodSheet').classList.remove('open'); pd = null; }
+    function closeProduct() { $('prodSheet').classList.remove('open'); pd = null; $('pdArt')._g = null; }
     $('pdBack').onclick = closeProduct;
     $('pdVars').addEventListener('click', (e) => { const b = e.target.closest('[data-var]'); if (b && pd) { haptic(); pd.r = pd.g.recs[+b.dataset.var]; renderProduct(); } });
     // savatga qo'shish, soni va kuzatuv umumiy bosish ishlovchisida o'zgaradi; shundan keyin sahifa yangilanadi
