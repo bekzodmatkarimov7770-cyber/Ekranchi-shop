@@ -281,6 +281,8 @@
           <button type="button" data-pk="glas" aria-pressed="false">🪟 Glass+OCA<i id="pkGlas"></i></button>
           <button type="button" data-pk="frm" aria-pressed="false">🔲 Frame<i id="pkFrm"></i></button>
           <button type="button" data-pk="cov" aria-pressed="false">🛡️ Cover<i id="pkCov"></i></button>
+          <button type="button" data-pk="vlg" aria-pressed="false">💧 Vlaga<i id="pkVlg"></i></button>
+          <button type="button" data-pk="shl" aria-pressed="false">🔌 Shleyf<i id="pkShl"></i></button>
         </div>
         <div class="tools">
           <label class="search"><input id="pq" type="search" placeholder="Model nomi yoki ID" aria-label="Tovar qidirish"></label>
@@ -633,7 +635,7 @@
     const low = catalog.filter(p => p.active !== false && +val(p, 'stock') > 0 && +val(p, 'stock') <= LOW).length;
     $('tProd').textContent = out || ''; $('tProd').style.color = out ? 'var(--danger)' : '';
     $('pfAll').textContent = catalog.length; $('pfLow').textContent = low; $('pfOut').textContent = out;
-    $('pkLcd').textContent = catalog.filter(p => kindOf(p) === 'lcd').length; $('pkBatt').textContent = catalog.filter(p => kindOf(p) === 'batt').length; $('pkKorp').textContent = catalog.filter(p => kindOf(p) === 'korp').length; $('pkGlas').textContent = catalog.filter(p => kindOf(p) === 'glas').length; $('pkFrm').textContent = catalog.filter(p => kindOf(p) === 'frm').length; $('pkCov').textContent = catalog.filter(p => kindOf(p) === 'cov').length;
+    $('pkLcd').textContent = catalog.filter(p => kindOf(p) === 'lcd').length; $('pkBatt').textContent = catalog.filter(p => kindOf(p) === 'batt').length; $('pkKorp').textContent = catalog.filter(p => kindOf(p) === 'korp').length; $('pkGlas').textContent = catalog.filter(p => kindOf(p) === 'glas').length; $('pkFrm').textContent = catalog.filter(p => kindOf(p) === 'frm').length; $('pkCov').textContent = catalog.filter(p => kindOf(p) === 'cov').length; $('pkVlg').textContent = catalog.filter(p => kindOf(p) === 'vlg').length; $('pkShl').textContent = catalog.filter(p => kindOf(p) === 'shl').length;
     $('pfHid').textContent = catalog.filter(p => val(p, 'active') === false).length; $('pfDirty').textContent = edits.size || '';
   }
   function renderBrands() {
@@ -643,7 +645,7 @@
     $('typeList').innerHTML = [...new Set(catalog.map(p => p.type))].map(t => `<option value="${esc(t)}">`).join('');
   }
   // batareyalar ekranlardan alohida ko'rsatiladi
-  const kindOf = (p) => { const t = val(p, 'type') + ' ' + p.type; return /^\s*cover\b/i.test(String(val(p, 'type'))) ? 'cov' : /^\s*frame\s*$/i.test(String(val(p, 'type'))) ? 'frm' : /glass\s*\+?\s*oca/i.test(t) ? 'glas' : /korpus/i.test(t) ? 'korp' : /batar|battery|akkum/i.test(t) ? 'batt' : 'lcd'; };
+  const kindOf = (p) => { const t = val(p, 'type') + ' ' + p.type; const t0 = String(val(p, 'type')); return /^\s*vlaga\b/i.test(t0) ? 'vlg' : /^\s*shle?y?f/i.test(t0) ? 'shl' : /^\s*cover\b/i.test(String(val(p, 'type'))) ? 'cov' : /^\s*frame\s*$/i.test(String(val(p, 'type'))) ? 'frm' : /glass\s*\+?\s*oca/i.test(t) ? 'glas' : /korpus/i.test(t) ? 'korp' : /batar|battery|akkum/i.test(t) ? 'batt' : 'lcd'; };
   function filteredProducts() {
     const q = pq.trim().toLowerCase().replace(/[\s/]+/g, '');
     return catalog.filter(p => {
