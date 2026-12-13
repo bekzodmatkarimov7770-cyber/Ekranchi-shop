@@ -60,7 +60,7 @@ CATALOG_VERSION = "2026-12-11"
 # Faqat narxlar yangilanganda: qoldiq, yashirilgan mahsulotlar va nomlar bazada qoladi, dona narx SEED_CATALOG dan olinadi.
 PRICE_VERSION = "2026-10-26b"
 # Faqat yangi tovar qo'shilganda: seed'dagi, lekin bazada yo'q ID lar qo'shiladi, mavjud tovarlar (narx, qoldiq, rasm) o'zgarmaydi.
-SEED_ADD_VERSION = "2026-12-13-glass-oca"
+SEED_ADD_VERSION = "2026-12-14-fold-flip-frame"
 # Bazadagi bor tovarning turi va narxini seed'dagidek qilish kerak bo'lganda: shu ID larning type va retail i seed'dan olinadi
 # (qoldiq, rasm, nom va yashirilgani o'zgarmaydi). 3301-3307 korpuslar rangli bo'ldi (Korpus Black).
 SEED_SYNC_VERSION = "2026-12-13-korpus-rang"
