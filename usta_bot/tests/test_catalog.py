@@ -112,3 +112,17 @@ def test_new_seed_items_are_added_without_touching_existing(api, monkeypatch):
     cat = api.get_catalog()
     assert cat["9901"]["name"] == "A99 WF" and cat["9901"]["stock"] == 10
     assert cat[pid]["img"] == "https://x.uz/r.jpg" and cat[pid]["retail"] == 5 and cat[pid]["stock"] == 3
+
+
+def test_korpus_images_move_to_white_once(api, monkeypatch):
+    api.get_catalog()
+    cat = api.store_all("catalog")
+    api._set_many("catalog", {"3301": {**cat["3301"], "img": "https://x.uz/oq13.jpg"},
+                              "3302": {**cat["3302"], "img": "https://x.uz/b.jpg"},
+                              "3365": {**cat["3365"], "img": "https://x.uz/w.jpg"}})
+    monkeypatch.setattr(api, "IMG_MOVE_VERSION", "test-rasm")
+    monkeypatch.setattr(api, "_catalog_version_ok", False)
+    cat = api.get_catalog()
+    assert cat["3316"]["img"] == "https://x.uz/oq13.jpg" and not cat["3301"].get("img")   # 13 Black -> 13 White
+    assert cat["3302"]["img"] == "https://x.uz/b.jpg" and cat["3365"]["img"] == "https://x.uz/w.jpg"  # White'da rasm bor: tegilmaydi
+    assert cat["3316"]["type"] == "Korpus White" and cat["3301"]["type"] == "Korpus Black"
