@@ -219,6 +219,8 @@
     .type-tag.orig { background: #1550B8; color: #fff; }
     .type-tag.fog { background: #EEE7F8; color: #4A2F75; }
     .type-tag.batt { background: #E6F2DF; color: #2C5E1E; }
+    .type-tag.korp { background: var(--paper); color: var(--ink); display: inline-flex; align-items: center; gap: 5px; }
+    .cdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); flex: none; vertical-align: -1px; }
     .type-tag.origi { background: #1550B8; color: #fff; }
     .type-tag.orignf { background: #3A78D6; color: #fff; }
     .type-tag.yech { background: #1550B8; color: #fff; }
@@ -553,7 +555,7 @@
     .pd-brand { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 14px 4px 2px; display: flex; align-items: center; gap: 6px; }
     .pd-name { font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 0 4px 12px; }
     .pd-vars { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 2px 12px; }
-    .pd-vars button { border: 1px solid var(--hair); background: var(--card); height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; font-weight: 600; }
+    .pd-vars button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--hair); background: var(--card); height: 36px; padding: 0 14px; border-radius: 18px; font-size: 13px; font-weight: 600; }
     .pd-vars button[aria-pressed="true"] { background: var(--kapton); border-color: var(--kapton); color: #04214F; }
     .pd-vars button.out { color: var(--muted); text-decoration: line-through; }
     .pd-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -856,6 +858,13 @@
     .app .row.grp .alts { font-size: 11.5px; margin: 0 0 2px; -webkit-line-clamp: 1; }
     .app .row.grp .vars { padding: 4px 8px 8px; gap: 6px; margin-top: auto; }
     .app .row.grp .var { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; border-radius: 12px; }
+    .app .row.grp.colors .var { display: none; }
+    .csum { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #F4F5F6; }
+    .cdots { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .cdots .cdot { width: 14px; height: 14px; }
+    .cdots .cdot.out { opacity: .3; }
+    .cdots small { color: var(--muted); font-size: 11.5px; margin-left: 2px; }
+    .csum .pick { height: 36px; border: 0; border-radius: 12px; background: var(--lime); color: var(--night); font: inherit; font-weight: 700; font-size: 14px; }
     .app .row.grp .var .vhead { flex-wrap: wrap; gap: 4px; }
     .app .row.grp .var .vnote { display: none; }
     .app .row.grp .type-tag { font-size: 10.5px; padding: 2px 6px; }
@@ -1389,6 +1398,12 @@ function startShop() {
   const TYPE_RES = { hd: '1280×720', hdp: '1600×720' };
   const TYPE_NOTE = { fog: '', korp: 'Orqa korpus: ramka va SIM sloti bilan', batt: 'Batareya: original sigʻim, oshibka chiqmaydi', hd: 'Kundalik taʼmir uchun', hdp: 'Tiniqroq, originalga yaqin rang', incell: 'Arzon, kundalik taʼmir', oled: 'Eng yorqin, originalga eng yaqin', tft: 'Oddiy TFT ekran', servis: 'Servis qismi', orig: '', origi: '', orignf: '', yech: '' };
   const typeNote = (tc) => [TYPE_RES[tc], TYPE_NOTE[tc]].filter(Boolean).join(' · ');
+  // korpus rangi turdan olinadi: "Korpus Black" -> Black
+  const COLOR_HEX = { black: '#1D1D1F', white: '#F5F5F2', blue: '#5B7FA6', gold: '#E6CF9F', grey: '#8E8E93', gray: '#8E8E93', green: '#8FB79A', pink: '#F2C2CC', purple: '#A99BC9', natural: '#BDB6AA', desert: '#C9AE92' };
+  const korpColor = (p) => ((String(p.type || '').match(/korpus\s+(.+)/i) || [])[1] || '').trim();
+  const varLabel = (p, tc) => tc === 'korp' && korpColor(p) ? korpColor(p) : TYPE_LABEL[tc];
+  const escT = (v) => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const varLabelHTML = (p, tc) => { const c = tc === 'korp' && korpColor(p); return c ? `<i class="cdot" style="background:${COLOR_HEX[c.toLowerCase()] || '#ccc'}"></i>${escT(c)}` : escT(TYPE_LABEL[tc]); };
   const TYPE_ORDER = ['hd', 'incell', 'tft', 'hdp', 'oled', 'fog', 'origi', 'orignf', 'orig', 'yech', 'servis', 'batt', 'korp'];
 
   /* ---- bir xil model (turli sifat) bitta qatorga yig'iladi ---- */
@@ -1568,15 +1583,25 @@ function startShop() {
       const ve = document.createElement('div');
       ve.className = 'var' + (out ? ' out' : '');
       ve.innerHTML = `<div class="vinfo"><div class="vhead"><span class="type-tag ${tc}"></span><span class="vnote"></span></div><div class="price"></div></div><div class="act"></div>`;
-      ve.querySelector('.type-tag').textContent = TYPE_LABEL[tc];
+      ve.querySelector('.type-tag').innerHTML = varLabelHTML(v, tc);
       v._pm.tags.forEach(t => { const tag = document.createElement('span'); tag.className = 'type-tag' + (t === 'Ramkali' ? ' frame' : ''); tag.textContent = t === 'Ramkali' ? 'ramkali' : t; ve.querySelector('.type-tag').after(tag); });
-      ve.querySelector('.vnote').textContent = typeNote(tc);
+      ve.querySelector('.vnote').textContent = tc === 'korp' && korpColor(v) ? '' : typeNote(tc);
       box.appendChild(ve);
       const r = { el: ve, p: v, out, g, tc, priceEl: ve.querySelector('.price'), actEl: ve.querySelector('.act') };
       g.recs.push(r); rows.set(String(v.id), r);
     });
     g.out = g.recs.every(r => r.out);
     el.classList.toggle('out', g.out);
+    // korpus: kartada har rang alohida qator emas, rang nuqtalari va bitta tugma; rang mahsulot sahifasida tanlanadi
+    if (g.kind === 'korp' && g.vars.length > 1 && g.vars.every(v => korpColor(v))) {
+      el.classList.add('colors');
+      const live = g.recs.filter(x => !x.out), min = Math.min(...(live.length ? live : g.recs).map(x => x.p.retail));
+      const sum = document.createElement('div'); sum.className = 'csum';
+      sum.innerHTML = `<div class="cdots">${g.recs.map(x => `<i class="cdot${x.out ? ' out' : ''}" title="${escT(korpColor(x.p))}" style="background:${COLOR_HEX[korpColor(x.p).toLowerCase()] || '#ccc'}"></i>`).join('')}<small>${g.recs.length} ta rang</small></div><div class="price"></div><button type="button" class="pick">Rang tanlash</button>`;
+      sum.querySelector('.price').innerHTML = `<b>${fmt(min)}</b><small>1 dona</small>`;
+      sum.querySelector('.pick').onclick = (e) => { e.stopPropagation(); haptic(); openProduct(g); };
+      box.appendChild(sum);
+    }
     frag.appendChild(el);
   });
   list.appendChild(frag);
@@ -1760,10 +1785,11 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       const more = line.querySelector('.line-more');
       const row = (label, text) => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = label + ' '; d.append(b, document.createTextNode(text)); more.appendChild(d); };
       if (p._pm.alts.length) row('Mos keladi:', [p._pm.main, ...p._pm.alts].join(', '));
-      row('Sifat:', [TYPE_LABEL[tc], typeNote(tc)].filter(Boolean).join(' · ') + (p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''));
+      if (tc === 'korp' && korpColor(p)) row('Rangi:', korpColor(p));
+      row(tc === 'korp' ? 'Tavsif:' : 'Sifat:', [tc === 'korp' ? '' : TYPE_LABEL[tc], typeNote(tc)].filter(Boolean).join(' · ') + (p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''));
       row('Narx:', `${fmt(p.retail)} (1 dona)`);
       if (typeof p.stock === 'number' && p.stock > 0 && p.stock <= 5) row('Omborda:', `faqat ${p.stock} ta qoldi`);
-      line.querySelector('.nm').textContent = `${p.brand} ${p._pm.main}, ${TYPE_LABEL[typeClass(p.type, p.brand)]}` + (p._pm.alts.length ? ` (+${p._pm.alts.length} mos model)` : '') + (p._pm.tags.includes('Ramkali') ? ', ramkali' : '');
+      line.querySelector('.nm').textContent = `${p.brand} ${p._pm.main}, ${tc === 'korp' && korpColor(p) ? 'Korpus ' + korpColor(p) : TYPE_LABEL[tc]}` + (p._pm.alts.length ? ` (+${p._pm.alts.length} mos model)` : '') + (p._pm.tags.includes('Ramkali') ? ', ramkali' : '');
       box.appendChild(line);
     });
     $('cartMode').textContent = `Jami, ${totalQty()} dona`;
@@ -2194,12 +2220,13 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       if (photo) { const im = document.createElement('img'); im.alt = p.brand + ' ' + p._pm.main; retryImg(im, () => { art.classList.remove('photo'); art.innerHTML = glyphHTML(r.tc, r.p.brand); sale(); }); im.src = photo; art.appendChild(im); }
       else art.innerHTML = glyphHTML(r.tc, r.p.brand);
       sale();
-      $('pdVars').innerHTML = g.recs.map((x, i) => `<button type="button" data-var="${i}" class="${x.out ? 'out' : ''}" aria-pressed="${x === r}">${TYPE_LABEL[x.tc]}${x.p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''}</button>`).join('');
+      $('pdVars').innerHTML = g.recs.map((x, i) => `<button type="button" data-var="${i}" class="${x.out ? 'out' : ''}" aria-pressed="${x === r}">${varLabelHTML(x.p, x.tc)}${x.p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''}</button>`).join('');
       $('pdRetail').textContent = fmt(p.retail);
       const info = $('pdInfo'); info.innerHTML = '';
       const row = (k, v, cls) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = k; b.textContent = v; if (cls) b.className = cls; d.append(a, b); info.appendChild(d); };
       const st = +p.stock || 0;
       row('Omborda', r.out ? 'Hozircha yoʻq' : st <= 5 ? `Kam qoldi: ${st} ta` : 'Bor', r.out ? 'no' : st <= 5 ? 'low' : 'ok');
+      if (r.tc === 'korp' && korpColor(p)) row('Rangi', korpColor(p));
       if (r.tc === 'korp') row('Tavsif', typeNote(r.tc));
       else row('Sifat', [TYPE_LABEL[r.tc], typeNote(r.tc)].filter(Boolean).join(' · '));
       const alts = [...new Set(g.vars.flatMap(v => [v._pm.main, ...v._pm.alts]))];
