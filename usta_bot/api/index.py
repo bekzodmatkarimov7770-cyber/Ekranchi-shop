@@ -65,6 +65,9 @@ SEED_ADD_VERSION = "2026-12-13-korpus-rang"
 # (qoldiq, rasm, nom va yashirilgani o'zgarmaydi). 3301-3307 korpuslar rangli bo'ldi (Korpus Black).
 SEED_SYNC_VERSION = "2026-12-13-korpus-rang"
 SEED_SYNC_IDS = ("3301", "3302", "3303", "3304", "3305", "3306", "3307")
+# Bir martalik: 3301-3307 (Korpus Black) ga yuklangan rasmlar oq korpusniki, shu modelning White rangiga ko'chiriladi
+IMG_MOVE_VERSION = "2026-12-13-korpus-oq-rasm"
+IMG_MOVES = {"3301": "3316", "3302": "3365", "3303": "3361", "3304": "3357", "3305": "3355", "3306": "3341", "3307": "3344"}
 def _load_seed():
     """Boshlang'ich katalog bitta faylda turadi: catalog.seed.json (do'kon sahifasi ham zaxira sifatida shuni o'qiydi)."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -263,6 +266,17 @@ def _reseed_if_new_version():
             log.info("Seed'dan %d ta tovarning turi va narxi yangilanadi", len(upd))
             _set_many("catalog", upd)
         store_set("meta", "seed_sync_version", SEED_SYNC_VERSION)
+    if store_get("meta", "img_move_version") != IMG_MOVE_VERSION:
+        cat = store_all("catalog")
+        upd = {}
+        for src, dst in IMG_MOVES.items():
+            if src in cat and dst in cat and cat[src].get("img") and not cat[dst].get("img"):
+                upd[dst] = {**cat[dst], "img": cat[src]["img"]}
+                upd[src] = {**cat[src], "img": ""}
+        if upd:
+            log.info("Korpus rasmlari White rangiga ko'chirildi: %d ta", len(upd) // 2)
+            _set_many("catalog", upd)
+        store_set("meta", "img_move_version", IMG_MOVE_VERSION)
     _catalog_version_ok = True
 
 def _ensure_catalog():
