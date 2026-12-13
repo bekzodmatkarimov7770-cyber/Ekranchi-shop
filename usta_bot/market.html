@@ -1413,7 +1413,7 @@ function startShop() {
   const typeClass = (t, b) => /glass\s*\+?\s*oca/i.test(t) ? 'glas' : /korpus/i.test(t) ? 'korp' : /batt|batar/i.test(t) ? 'batt' : /\bfog\b/i.test(t) ? 'fog' : /yechma/i.test(t) ? 'yech' : /change\s*glass|original/i.test(t) && /iphone/i.test(b || '') ? 'origi' : /no\s*frame/i.test(t) ? 'orignf' : /change\s*glass|original/i.test(t) ? 'orig' : /oled/i.test(t) ? 'oled' : /servis/i.test(t) ? 'servis' : /tft/i.test(t) ? 'tft' : /premium|hd\+/i.test(t) ? 'hdp' : /iphone/i.test(b || '') ? 'incell' : 'hd';
   const TYPE_LABEL = { hd: 'Incell HD', hdp: 'In-Cell HD+', incell: 'Incell', oled: 'OLED', tft: 'TFT', servis: 'Servis', orig: 'Change Glass', orignf: 'Change Glass ramkasiz', origi: 'Change Glass', batt: 'Batareya', korp: 'Korpus', glas: 'Glass+OCA', fog: 'Original FOG', yech: 'Original Yechma' };
   const TYPE_RES = { hd: '1280×720', hdp: '1600×720' };
-  const TYPE_NOTE = { glas: 'Old shisha + OCA yelim, ekranni qayta yigʻish uchun', fog: '', korp: 'Orqa korpus: ramka va SIM sloti bilan', batt: 'Batareya: original sigʻim, oshibka chiqmaydi', hd: 'Kundalik taʼmir uchun', hdp: 'Tiniqroq, originalga yaqin rang', incell: 'Arzon, kundalik taʼmir', oled: 'Eng yorqin, originalga eng yaqin', tft: 'Oddiy TFT ekran', servis: 'Servis qismi', orig: '', origi: '', orignf: '', yech: '' };
+  const TYPE_NOTE = { glas: 'Original oyna + original OCA yelim: oʻrnatganda toʻlqin (volna) qilmaydi', fog: '', korp: 'Orqa korpus: ramka va SIM sloti bilan', batt: 'Batareya: original sigʻim, oshibka chiqmaydi', hd: 'Kundalik taʼmir uchun', hdp: 'Tiniqroq, originalga yaqin rang', incell: 'Arzon, kundalik taʼmir', oled: 'Eng yorqin, originalga eng yaqin', tft: 'Oddiy TFT ekran', servis: 'Servis qismi', orig: '', origi: '', orignf: '', yech: '' };
   const typeNote = (tc) => [TYPE_RES[tc], TYPE_NOTE[tc]].filter(Boolean).join(' · ');
   // korpus rangi turdan olinadi: "Korpus Black" -> Black
   const COLOR_HEX = { black: '#1D1D1F', white: '#F5F5F2', blue: '#5B7FA6', gold: '#E6CF9F', grey: '#8E8E93', gray: '#8E8E93', green: '#8FB79A', pink: '#F2C2CC', purple: '#A99BC9', natural: '#BDB6AA', desert: '#C9AE92' };
@@ -1819,7 +1819,7 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       const row = (label, text) => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = label + ' '; d.append(b, document.createTextNode(text)); more.appendChild(d); };
       if (p._pm.alts.length) row('Mos keladi:', [p._pm.main, ...p._pm.alts].join(', '));
       if (tc === 'korp' && korpColor(p)) row('Rangi:', korpColor(p));
-      row(tc === 'korp' ? 'Tavsif:' : 'Sifat:', [tc === 'korp' ? '' : TYPE_LABEL[tc], typeNote(tc)].filter(Boolean).join(' · ') + (p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''));
+      row(tc === 'korp' || tc === 'glas' ? 'Tavsif:' : 'Sifat:', [tc === 'korp' || tc === 'glas' ? '' : TYPE_LABEL[tc], typeNote(tc)].filter(Boolean).join(' · ') + (p._pm.tags.includes('Ramkali') ? ' · ramkali' : ''));
       row('Narx:', `${fmt(p.retail)} (1 dona)`);
       if (typeof p.stock === 'number' && p.stock > 0 && p.stock <= 5) row('Omborda:', `faqat ${p.stock} ta qoldi`);
       line.querySelector('.nm').textContent = `${p.brand} ${p._pm.main}, ${tc === 'korp' && korpColor(p) ? 'Korpus ' + korpColor(p) : TYPE_LABEL[tc]}` + (p._pm.alts.length ? ` (+${p._pm.alts.length} mos model)` : '') + (p._pm.tags.includes('Ramkali') ? ', ramkali' : '');
@@ -2294,7 +2294,7 @@ const tc = typeClass(p.type, p.brand), isOpen = openLines.has(id);
       const st = +p.stock || 0;
       row('Omborda', r.out ? 'Hozircha yoʻq' : st <= 5 ? `Kam qoldi: ${st} ta` : 'Bor', r.out ? 'no' : st <= 5 ? 'low' : 'ok');
       if (r.tc === 'korp' && korpColor(p)) row('Rangi', korpColor(p));
-      if (r.tc === 'korp') row('Tavsif', typeNote(r.tc));
+      if (r.tc === 'korp' || r.tc === 'glas') row('Tavsif', typeNote(r.tc));
       else row('Sifat', [TYPE_LABEL[r.tc], typeNote(r.tc)].filter(Boolean).join(' · '));
       const alts = [...new Set(g.vars.flatMap(v => [v._pm.main, ...v._pm.alts]))];
       if (alts.length > 1) row('Mos keladi', alts.join(', '));
