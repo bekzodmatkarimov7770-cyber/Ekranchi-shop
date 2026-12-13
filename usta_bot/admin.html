@@ -65,6 +65,7 @@
     .kseg { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; background: #ECEEF0; padding: 4px; border-radius: 12px; margin-bottom: 10px; }
     .kseg button { border: 0; background: none; height: 40px; border-radius: 9px; font-weight: 700; font-size: 13px; color: var(--muted); white-space: nowrap; padding: 0 4px; }
     .kseg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .kseg [data-pk="vlg"] { grid-column: span 2; }
     .kseg i { font-style: normal; font-weight: 500; font-size: 12px; margin-left: 6px; opacity: .7; }
     .tabs .wrap { display: flex; gap: 4px; padding: 8px 12px; }
     .tab { flex: 1; border: 0; background: transparent; height: 40px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--muted); }
@@ -281,7 +282,7 @@
           <button type="button" data-pk="glas" aria-pressed="false">🪟 Glass+OCA<i id="pkGlas"></i></button>
           <button type="button" data-pk="frm" aria-pressed="false">🔲 Frame<i id="pkFrm"></i></button>
           <button type="button" data-pk="cov" aria-pressed="false">🛡️ Cover<i id="pkCov"></i></button>
-          <button type="button" data-pk="vlg" aria-pressed="false">💧 Vlaga<i id="pkVlg"></i></button>
+          <button type="button" data-pk="vlg" aria-pressed="false">💧 Vlaga zashita<i id="pkVlg"></i></button>
           <button type="button" data-pk="shl" aria-pressed="false">🔌 Shleyf<i id="pkShl"></i></button>
         </div>
         <div class="tools">

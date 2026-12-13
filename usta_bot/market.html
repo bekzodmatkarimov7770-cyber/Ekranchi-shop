@@ -974,7 +974,7 @@
       <button type="button" data-kind="glas" aria-pressed="false">🪟 Glass+OCA <i id="kindGlas"></i></button>
       <button type="button" data-kind="frm" aria-pressed="false">🔲 Frame <i id="kindFrm"></i></button>
       <button type="button" data-kind="cov" aria-pressed="false">🛡️ Cover <i id="kindCov"></i></button>
-      <button type="button" data-kind="vlg" aria-pressed="false">💧 Vlaga <i id="kindVlg"></i></button>
+      <button type="button" data-kind="vlg" aria-pressed="false">💧 Vlaga zashita <i id="kindVlg"></i></button>
       <button type="button" data-kind="shl" aria-pressed="false">🔌 Shleyf <i id="kindShl"></i></button>
     </div>
     <div class="chips cats" id="catChips" role="toolbar" aria-label="Boʻlimlar"></div>
@@ -1374,7 +1374,7 @@ function startShop() {
     // Glass+OCA: old shisha (ko'kimtir, yaltiroq) va orqasida sariq OCA yelim qatlami
     if (k === 'glas') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF4FF"/><stop offset="1" stop-color="#BFD9F2"/></linearGradient></defs><rect x="14" y="10" width="76" height="136" rx="14" fill="#F3D36B" opacity=".9"/><rect x="6" y="4" width="76" height="136" rx="14" fill="url(#${id})" stroke="#8FB3D6" stroke-width="2"/><path d="M14 40L52 4h14L14 56z" fill="#fff" opacity=".7"/><path d="M14 66L76 8v10L14 78z" fill="#fff" opacity=".45"/><rect x="34" y="11" width="20" height="5" rx="2.5" fill="#8FB3D6"/><text x="44" y="96" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="#1F4F82">${nm}</text><text x="44" y="116" text-anchor="middle" font-family="Onest,sans-serif" font-weight="700" font-size="10" fill="#1F4F82" opacity=".75">GLASS+OCA</text></svg>`;
     // Vlaga zashita: ekran chetidagi namlikdan himoya yelimi (uzuk-uzuk chiziq)
-    if (k === 'vlg') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><rect x="6" y="4" width="84" height="142" rx="15" fill="#EAF4FF"/><rect x="10" y="8" width="76" height="134" rx="12" fill="none" stroke="#2F7DE1" stroke-width="5" stroke-dasharray="10 5"/><path d="M48 50c-8 11-12 17-12 23a12 12 0 0 0 24 0c0-6-4-12-12-23z" fill="#2F7DE1"/><text x="48" y="110" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${col}">${nm}</text><text x="48" y="126" text-anchor="middle" font-family="Onest,sans-serif" font-weight="700" font-size="11" fill="#2F7DE1">VLAGA</text></svg>`;
+    if (k === 'vlg') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><rect x="6" y="4" width="84" height="142" rx="15" fill="#EAF4FF"/><rect x="10" y="8" width="76" height="134" rx="12" fill="none" stroke="#2F7DE1" stroke-width="5" stroke-dasharray="10 5"/><path d="M48 50c-8 11-12 17-12 23a12 12 0 0 0 24 0c0-6-4-12-12-23z" fill="#2F7DE1"/><text x="48" y="104" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${col}">${nm}</text><text x="48" y="119" text-anchor="middle" font-family="Onest,sans-serif" font-weight="700" font-size="10" fill="#2F7DE1">VLAGA</text><text x="48" y="131" text-anchor="middle" font-family="Onest,sans-serif" font-weight="700" font-size="10" fill="#2F7DE1">ZASHITA</text></svg>`;
     // Shleyf: egiluvchan kabel (to'q sariq lenta, uchlarida ulagich)
     if (k === 'shl') return `<svg class="pa" viewBox="0 0 96 150" aria-hidden="true"><path d="M30 14 V40 Q30 56 48 56 Q66 56 66 72 V92" fill="none" stroke="#D9892B" stroke-width="16" stroke-linecap="round"/><path d="M30 14 V40 Q30 56 48 56 Q66 56 66 72 V92" fill="none" stroke="#F0B055" stroke-width="10" stroke-linecap="round"/><rect x="18" y="4" width="24" height="16" rx="3" fill="#17191B"/><rect x="54" y="88" width="24" height="16" rx="3" fill="#17191B"/><text x="48" y="126" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="${fs}" fill="${col}">${nm}</text><text x="48" y="142" text-anchor="middle" font-family="Onest,sans-serif" font-weight="700" font-size="11" fill="#D9892B">SHLEYF</text></svg>`;
     // Frame: telefonning o'rta ramkasi (ichi bo'sh, yon tugmalar bilan)
@@ -1724,7 +1724,8 @@ function startShop() {
   if (!kindCount('vlg')) $('kindSeg').querySelector('[data-kind="vlg"]').remove();
   if (!kindCount('shl')) $('kindSeg').querySelector('[data-kind="shl"]').remove();
   { const n = $('kindSeg').children.length; // 4 ta bo'lsa 2x2, 5-6 ta bo'lsa 3 ustun, aks holda bir qatorda
-    $('kindSeg').style.gridTemplateColumns = `repeat(${n === 4 ? 2 : n > 4 ? 3 : n}, 1fr)`; $('kindSeg').classList.toggle('three', n === 3 || n > 4); }
+    $('kindSeg').style.gridTemplateColumns = `repeat(${n === 4 ? 2 : n > 4 ? 3 : n}, 1fr)`; $('kindSeg').classList.toggle('three', n === 3 || n > 4);
+    const bs = [...$('kindSeg').children]; bs.forEach(x => x.style.gridColumn = ''); if (n > 4 && n % 3 === 2) bs[n - 2].style.gridColumn = 'span 2'; }
   if ($('kindSeg').children.length < 2) $('kindSeg').hidden = true;
   function syncKind() {
     $('kindSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
