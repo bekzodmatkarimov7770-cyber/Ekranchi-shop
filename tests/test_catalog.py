@@ -98,3 +98,32 @@ def test_new_seed_products_are_added_without_touching_others(api):
     assert cat[last["id"]]["stock"] == last["stock"]
     assert cat[last["id"]]["retail"] == last["retail"]
     assert cat[first["id"]]["stock"] == left, "eski qoldiq o'zgarmasligi kerak"
+
+
+def test_removed_types_absent_from_seed_and_hd_wf_present():
+    seed = json.loads((ROOT / "catalog.seed.json").read_text(encoding="utf-8"))
+    types = {p["type"] for p in seed}
+    for old_t in ("IPS LCD", "Incell HD+", "Premium", "OLED", "Original FOG"):
+        assert old_t not in types, f"{old_t} seed dan olib tashlanishi kerak"
+    hd_items = [p for p in seed if p["type"] == "HD+"]
+    assert len(hd_items) == 29
+    assert all("WF" in p["name"] for p in hd_items)
+
+
+def test_cleanup_version_removes_old_types_but_keeps_remaining_stock(api, monkeypatch):
+    api.get_catalog()
+    keep_id = api.SEED_CATALOG[0]["id"]
+    api.stock_add(keep_id, -3)
+    left = api.get_catalog()[keep_id]["stock"]
+    # bazada eski o'chirilgan turdagi mahsulot borligini taqlid qilamiz
+    api.store_set("catalog", "1001", {"brand": "Samsung", "type": "IPS LCD", "name": "A02S", "retail": 77000, "wholesale": 57000, "active": True})
+    api.store_set("stock", "1001", 50)
+    api.store_set("catalog", "1110", {"brand": "Samsung", "type": "OLED", "name": "A32", "retail": 330000, "wholesale": 244000, "active": True})
+    api.store_set("stock", "1110", 10)
+    monkeypatch.setattr(api, "CLEANUP_VERSION", "yangi-tozalash")
+    api._catalog_version_ok = False
+    cat = api.get_catalog()
+    assert "1001" not in cat and "1110" not in cat
+    assert api.store_get("stock", "1001") is None
+    assert cat[keep_id]["stock"] == left
+
