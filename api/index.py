@@ -44,6 +44,9 @@ CATALOG_VERSION = "2026-10-21"
 # Faqat narxlar yangilanganda: qoldiq, yashirilgan mahsulotlar va nomlar bazada qoladi, optom va chakana SEED_CATALOG dan olinadi.
 # 26.10 (2): mijozlar uchun PDF bilan bir xil. 21.10 gacha bo'lgan eski do'kon narxi, keyin qo'shilgan 174 ta modelga Bekzod yozgan narx; chakana = optom x 1,35.
 PRICE_VERSION = "2026-10-26b"
+# Eski turlarni (IPS LCD, Incell HD+, Premium, OLED, Original FOG) bazadan bir marta tozalash (qolgan tovarlarning narx/qoldig'i saqlanadi).
+CLEANUP_VERSION = "2026-12-29"
+REMOVED_TYPES = {"IPS LCD", "Incell HD+", "Premium", "OLED", "Original FOG"}
 def _load_seed():
     """Boshlang'ich katalog bitta faylda turadi: catalog.seed.json (do'kon sahifasi ham zaxira sifatida shuni o'qiydi)."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -146,6 +149,19 @@ def _set_many(name, mapping):
         data.update({str(k): v for k, v in mapping.items()})
         _file_save(name, data)
 
+def _del_many(name, keys):
+    keys = [str(k) for k in keys]
+    if not keys:
+        return
+    if REDIS_URL:
+        for i in range(0, len(keys), 200):
+            _redis("HDEL", name, *keys[i:i + 200])
+    else:
+        data = _file_load(name)
+        for k in keys:
+            data.pop(k, None)
+        _file_save(name, data)
+
 _catalog_version_ok = False
 
 def _reseed_if_new_version():
@@ -170,13 +186,25 @@ def _reseed_if_new_version():
         _set_many("stock", {p["id"]: int(p.get("stock") or 0) for p in SEED_CATALOG})
         store_set("meta", "catalog_version", CATALOG_VERSION)
         store_set("meta", "price_version", PRICE_VERSION)
-    elif store_get("meta", "price_version") != PRICE_VERSION:
-        log.info("Yangi narx versiyasi %s: faqat narxlar yangilanadi", PRICE_VERSION)
-        cat = store_all("catalog")
-        seed = {p["id"]: p for p in SEED_CATALOG}
-        _set_many("catalog", {pid: {**v, "retail": seed[pid]["retail"], "wholesale": seed[pid]["wholesale"]}
-                              for pid, v in cat.items() if pid in seed})
-        store_set("meta", "price_version", PRICE_VERSION)
+        store_set("meta", "cleanup_version", CLEANUP_VERSION)
+    else:
+        if store_get("meta", "price_version") != PRICE_VERSION:
+            log.info("Yangi narx versiyasi %s: faqat narxlar yangilanadi", PRICE_VERSION)
+            cat = store_all("catalog")
+            seed = {p["id"]: p for p in SEED_CATALOG}
+            _set_many("catalog", {pid: {**v, "retail": seed[pid]["retail"], "wholesale": seed[pid]["wholesale"]}
+                                  for pid, v in cat.items() if pid in seed})
+            store_set("meta", "price_version", PRICE_VERSION)
+        if store_get("meta", "cleanup_version") != CLEANUP_VERSION:
+            cat = store_all("catalog")
+            seed_ids = {p["id"] for p in SEED_CATALOG}
+            drop = [pid for pid, v in cat.items()
+                    if isinstance(v, dict) and v.get("type") in REMOVED_TYPES and pid not in seed_ids]
+            if drop:
+                log.info("Eski turdagi %d ta ekran bazadan o'chirilmoqda (%s)", len(drop), CLEANUP_VERSION)
+                _del_many("catalog", drop)
+                _del_many("stock", drop)
+            store_set("meta", "cleanup_version", CLEANUP_VERSION)
     _catalog_version_ok = True
 
 def _ensure_catalog():
@@ -881,6 +909,8 @@ def item_label(it, max_name=None):
     max_name berilsa faqat model nomi qisqartiriladi, sifat hech qachon kesilmaydi."""
     name = str(it.get('n') or '').strip().rstrip(' /')
     b, ty = str(it.get('b') or '').strip(), str(it.get('ty') or '').strip()
+    if ty == 'HD+':
+        ty = 'Incell HD+'
     lbl = f"{b} {name}".strip() if b and not name.lower().startswith(b.lower()) else name
     if max_name and len(lbl) > max_name:
         lbl = lbl[:max_name - 1].rstrip(' /') + "…"
